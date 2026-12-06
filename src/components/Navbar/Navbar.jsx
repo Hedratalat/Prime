@@ -4,7 +4,7 @@ import { Link, NavLink } from "react-router-dom";
 const links = [
   { label: "من نحن", to: "/about" },
   { label: "خدماتنا", to: "/services" },
-  { label: "مشاريعنا", to: "/projects" },
+  { label: "المسارات", to: "/packages" },
   { label: "شركاء النجاح", to: "/partners" },
 ];
 

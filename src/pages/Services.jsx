@@ -1,14 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar/Navbar";
-import { categories, services, packages } from "../data/servicesData";
+import { categories } from "../data/servicesData";
 
-/* لون كل تصنيف (كلها من ألوان البراند). نص الكارت الفاتح بيستخدم dark */
 const THEMES = {
   assess: {
     card: "bg-prime-dark text-white",
     sub: "text-white/75",
-    line: "border-white/15",
     num: "text-white/[0.06]",
     icon: "bg-prime-terracotta text-white",
     dot: "bg-prime-dark",
@@ -16,7 +14,6 @@ const THEMES = {
   idea: {
     card: "bg-prime-terracotta text-white",
     sub: "text-white/90",
-    line: "border-white/25",
     num: "text-white/10",
     icon: "bg-white/20 text-white",
     dot: "bg-prime-terracotta",
@@ -24,23 +21,20 @@ const THEMES = {
   menu: {
     card: "bg-prime-orange text-white",
     sub: "text-white/90",
-    line: "border-white/25",
     num: "text-white/10",
     icon: "bg-white/20 text-white",
     dot: "bg-prime-orange",
   },
   kitchen: {
-    card: "bg-prime-gold text-prime-dark",
-    sub: "text-prime-dark/80",
-    line: "border-prime-dark/20",
-    num: "text-prime-dark/10",
-    icon: "bg-prime-dark text-prime-gold",
-    dot: "bg-prime-gold",
+    card: "bg-gradient-to-br from-prime-terracotta to-prime-rust text-white",
+    sub: "text-white/90",
+    num: "text-white/10",
+    icon: "bg-white/20 text-white",
+    dot: "bg-gradient-to-br from-prime-terracotta to-prime-rust",
   },
   ops: {
     card: "bg-prime-rust text-white",
     sub: "text-white/90",
-    line: "border-white/25",
     num: "text-white/10",
     icon: "bg-white/20 text-white",
     dot: "bg-prime-rust",
@@ -48,18 +42,16 @@ const THEMES = {
   team: {
     card: "bg-gradient-to-br from-prime-rust to-prime-dark text-white",
     sub: "text-white/85",
-    line: "border-white/20",
     num: "text-white/[0.07]",
-    icon: "bg-prime-gold text-prime-dark",
+    icon: "bg-white/20 text-white",
     dot: "bg-gradient-to-br from-prime-rust to-prime-dark",
   },
   launch: {
-    card: "bg-gradient-to-br from-prime-gold to-prime-terracotta text-prime-dark",
-    sub: "text-prime-dark/85",
-    line: "border-prime-dark/20",
-    num: "text-prime-dark/10",
-    icon: "bg-prime-dark text-white",
-    dot: "bg-gradient-to-br from-prime-gold to-prime-terracotta",
+    card: "bg-gradient-to-br from-prime-terracotta to-prime-orange text-white",
+    sub: "text-white/90",
+    num: "text-white/10",
+    icon: "bg-white/20 text-white",
+    dot: "bg-gradient-to-br from-prime-terracotta to-prime-orange",
   },
 };
 
@@ -117,31 +109,6 @@ const ICONS = {
       <path d="M5 4h12l-2 4 2 4H5" />
     </>
   ),
-  clock: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </>
-  ),
-  pin: (
-    <>
-      <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
-      <circle cx="12" cy="10" r="2.5" />
-    </>
-  ),
-  list: (
-    <>
-      <path d="M8 6h13M8 12h13M8 18h13" />
-      <path d="M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2" />
-    </>
-  ),
-  search: (
-    <>
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-3.5-3.5" />
-    </>
-  ),
-  arrow: <path d="M19 12H5M11 6l-6 6 6 6" />,
 };
 
 function Icon({ name, className = "h-5 w-5" }) {
@@ -160,16 +127,6 @@ function Icon({ name, className = "h-5 w-5" }) {
 }
 
 const pad = (n) => String(n).padStart(2, "0");
-
-/* توحيد الحروف العربية عشان البحث يلاقي (ة/ه، ى/ي، أ/إ/ا) */
-const norm = (t) =>
-  t
-    .toLowerCase()
-    .replace(/[ً-ْـ]/g, "")
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .trim();
 
 /* ------------------------------------------------------------------
    Reveal / Counter / عناصر مشتركة (نفس اللي في About و Contact)
@@ -223,81 +180,20 @@ function Reveal({ children, delay = 0, direction = "up", className = "" }) {
   );
 }
 
-function Counter({ to, prefix = "" }) {
-  const ref = useRef(null);
-  const [val, setVal] = useState(0);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setVal(to);
-      return;
-    }
-    let raf;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
-        const start = performance.now();
-        const dur = 1400;
-        const tick = (now) => {
-          const t = Math.min((now - start) / dur, 1);
-          setVal(Math.round(to * (1 - Math.pow(1 - t, 3))));
-          if (t < 1) raf = requestAnimationFrame(tick);
-        };
-        raf = requestAnimationFrame(tick);
-      },
-      { threshold: 0.4 },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, [to]);
-
-  return (
-    <span ref={ref} dir="ltr" className="font-latin">
-      {prefix}
-      {val}
-    </span>
-  );
-}
-
-function SectionTitle({ children, light = false }) {
+function SectionTitle({ children }) {
   return (
     <div className="mb-6">
-      <h2
-        className={`font-arabic text-2xl font-extrabold md:text-4xl ${
-          light ? "text-white" : "text-prime-dark"
-        }`}
-      >
+      <h2 className="font-arabic text-2xl font-extrabold text-prime-dark md:text-4xl">
         {children}
       </h2>
-      <span
-        className={`mt-3 block h-1 w-14 ${
-          light ? "bg-white/80" : "bg-prime-terracotta"
-        }`}
-      />
+      <span className="mt-3 block h-1 w-14 bg-prime-terracotta" />
     </div>
   );
 }
 
-function Eyebrow({ children, light = false, onGradient = false }) {
-  const color = onGradient
-    ? "text-white"
-    : light
-      ? "text-prime-orange"
-      : "text-prime-terracotta";
-  const line = onGradient
-    ? "bg-white"
-    : light
-      ? "bg-prime-orange"
-      : "bg-prime-terracotta";
+function Eyebrow({ children, light = false }) {
+  const color = light ? "text-prime-orange" : "text-prime-terracotta";
+  const line = light ? "bg-prime-orange" : "bg-prime-terracotta";
   return (
     <span
       className={`font-latin mb-4 inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.35em] ${color}`}
@@ -314,8 +210,6 @@ function Btn({ to, href, variant = "primary", children }) {
       "bg-prime-terracotta text-white shadow-md hover:bg-prime-rust hover:shadow-lg px-8 py-3.5",
     ghost:
       "border-2 border-white/40 text-white hover:border-white hover:bg-white/10 px-8 py-3",
-    light:
-      "bg-prime-cream text-prime-orange shadow-lg hover:bg-white px-10 py-3.5",
   }[variant];
   const cls = `inline-block text-center text-base font-bold transition-all ${styles}`;
   return to ? (
@@ -330,90 +224,14 @@ function Btn({ to, href, variant = "primary", children }) {
 }
 
 /* ------------------------------------------------------------------
-   كارت الخدمة (ملوّن حسب التصنيف)
-------------------------------------------------------------------- */
-function ServiceCard({ s }) {
-  const t = THEMES[s.category];
-  return (
-    <article
-      className={`group relative flex h-full flex-col overflow-hidden rounded-3xl p-6 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${t.card}`}
-    >
-      <span
-        aria-hidden="true"
-        className={`font-latin pointer-events-none absolute -bottom-6 -left-2 select-none text-8xl font-extrabold leading-none ${t.num}`}
-      >
-        {pad(s.n)}
-      </span>
-
-      <div className="relative flex items-start justify-between gap-3">
-        <span
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${t.icon}`}
-        >
-          <Icon name={s.category} />
-        </span>
-      </div>
-
-      <h3 className="relative mt-5 text-lg font-extrabold leading-[1.7]">
-        {s.title}
-      </h3>
-      <p className={`relative mb-5 mt-2 text-sm leading-[2] ${t.sub}`}>
-        {s.scope}
-      </p>
-
-      <div
-        className={`relative mt-auto flex items-center gap-2 border-t pt-4 text-sm font-bold ${t.line}`}
-      >
-        <Icon name="clock" className="h-4 w-4" />
-        مدة التنفيذ: {s.duration}
-      </div>
-    </article>
-  );
-}
-
-/* ------------------------------------------------------------------
-   الصفحة
+   الصفحة: أقسام خدمات برايم السبعة (النص من ملف الـ Word)
+   النصوص في src/data/servicesData.js داخل categories (about)
 ------------------------------------------------------------------- */
 export default function Services() {
-  const [active, setActive] = useState("all");
-  const [query, setQuery] = useState("");
-  const [pkgId, setPkgId] = useState(packages[0].id);
-
-  const pkg = packages.find((p) => p.id === pkgId);
-  const q = norm(query);
-
-  const counts = useMemo(() => {
-    const c = {};
-    services.forEach((s) => (c[s.category] = (c[s.category] || 0) + 1));
-    return c;
-  }, []);
-
-  const groups = useMemo(() => {
-    const visible = services.filter(
-      (s) =>
-        (active === "all" || s.category === active) &&
-        (!q || norm(`${s.title} ${s.scope}`).includes(q)),
-    );
-    return categories
-      .map((c) => ({ c, items: visible.filter((s) => s.category === c.id) }))
-      .filter((g) => g.items.length);
-  }, [active, q]);
-
-  const goTo = (id) => {
-    setActive(id);
-    setQuery("");
-    setTimeout(() => {
-      document
-        .getElementById("all-services")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 50);
-  };
-
-  const stats = [
-    { to: services.length, label: "خدمة منفردة بنطاق ومدة تنفيذ واضحة" },
-    { to: categories.length, label: "مجالات تشغيلية تغطي رحلة المشروع" },
-    { to: packages.length, label: "مسارات جاهزة بحسب مرحلة مشروعك" },
-    { text: "مجانًا", label: "استشارة عند توقيع عقد أحد المسارات" },
-  ];
+  const goTo = (id) =>
+    document
+      .getElementById(`sec-${id}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   return (
     <>
@@ -422,16 +240,8 @@ export default function Services() {
         dir="rtl"
         className="overflow-hidden bg-prime-cream pt-[72px] font-arabic text-prime-dark"
       >
-        <style>{`
-          @keyframes prime-pop { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-          .prime-pop { animation: prime-pop .45s ease-out both; }
-          .prime-hide-scroll { scrollbar-width: none; }
-          .prime-hide-scroll::-webkit-scrollbar { display: none; }
-          @media (prefers-reduced-motion: reduce) { .prime-pop { animation: none; } }
-        `}</style>
-
         {/* ============ الهيرو ============ */}
-        <div className="relative isolate overflow-hidden bg-prime-dark pb-32 pt-14 lg:pb-40 lg:pt-20">
+        <div className="relative isolate overflow-hidden bg-prime-dark pb-28 pt-14 lg:pb-36 lg:pt-20">
           <div
             aria-hidden="true"
             className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-prime-terracotta/30 blur-3xl"
@@ -457,30 +267,29 @@ export default function Services() {
               </Reveal>
               <Reveal delay={120}>
                 <h1 className="max-w-2xl text-3xl font-extrabold leading-[1.5] text-white md:text-5xl md:leading-[1.45]">
-                  من الفكرة إلى الافتتاح،
+                  سبعة أقسام تغطي
                   <span className="block text-prime-terracotta">
-                    كل خدمة بنطاق ومدة واضحة
+                    رحلة مطعمك كاملة
                   </span>
                 </h1>
               </Reveal>
               <Reveal delay={240}>
                 <p className="mt-5 max-w-xl text-base leading-[2.1] text-white/80 md:text-lg">
-                  {services.length} خدمة في {categories.length} مجالات تشغيلية.
-                  اختر ما يحتاجه مشروعك من الخدمات المنفردة، أو ابدأ بمسار جاهز
-                  يجمع لك ما يلزم.
+                  من تقييم الوضع وبناء الفكرة، إلى تجهيز المطبخ وتشغيل الفريق،
+                  وحتى الافتتاح والمتابعة. نعمل معك في كل مرحلة.
                 </p>
               </Reveal>
               <Reveal delay={360}>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <Btn href="#all-services">استعرض الخدمات</Btn>
-                  <Btn href="#packages" variant="ghost">
+                  <Btn href="#sections">استعرض الأقسام</Btn>
+                  <Btn to="/packages" variant="ghost">
                     شاهد المسارات
                   </Btn>
                 </div>
               </Reveal>
             </div>
 
-            {/* خريطة المجالات */}
+            {/* خريطة الأقسام */}
             <Reveal direction="left" delay={200} className="relative">
               <div className="absolute -bottom-8 -left-8 h-48 w-48 rounded-full border-[20px] border-white/10" />
               <div className="relative rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm md:p-6">
@@ -496,15 +305,12 @@ export default function Services() {
                         className="flex w-full items-center gap-4 rounded-xl px-3 py-2.5 text-right transition-colors hover:bg-white/10"
                       >
                         <span
-                          className={`font-latin flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ring-2 ring-white/20 ${THEMES[c.id].dot} ${c.id === "kitchen" || c.id === "launch" ? "text-prime-dark" : "text-white"}`}
+                          className={`font-latin flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ring-2 ring-white/20 text-white ${THEMES[c.id].dot}`}
                         >
                           {pad(i + 1)}
                         </span>
                         <span className="flex-1 text-sm font-bold text-white md:text-base">
                           {c.title}
-                        </span>
-                        <span className="font-latin text-xs text-white/60">
-                          {counts[c.id]}
                         </span>
                       </button>
                     </li>
@@ -527,342 +333,53 @@ export default function Services() {
           </svg>
         </div>
 
-        {/* ============ شريط الأرقام ============ */}
-        <div className="relative z-10 mx-auto -mt-16 max-w-6xl px-6 lg:-mt-20 lg:px-10">
-          <Reveal>
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-prime-sand shadow-xl lg:grid-cols-4">
-              {stats.map((s) => (
-                <div
-                  key={s.label}
-                  className="flex flex-col items-center bg-white px-4 py-7 text-center md:py-9"
-                >
-                  <span className="text-3xl font-extrabold text-prime-terracotta md:text-5xl">
-                    {s.text ? s.text : <Counter to={s.to} />}
-                  </span>
-                  <span className="mt-2 text-xs font-semibold leading-[1.9] text-prime-dark/75 md:text-sm">
-                    {s.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-
-        {/* ============ خدمة منفردة أو مسار؟ ============ */}
-        <div className="mx-auto mt-24 max-w-6xl px-6 lg:px-10">
-          <Reveal>
-            <Eyebrow>Two ways to work with us</Eyebrow>
-            <SectionTitle>كيف تبدأ معنا؟</SectionTitle>
-          </Reveal>
-
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            <Reveal direction="right" className="h-full">
-              <article className="relative flex h-full flex-col overflow-hidden rounded-3xl bg-prime-terracotta p-8 text-white shadow-xl md:p-10">
-                <span
-                  aria-hidden="true"
-                  className="font-latin pointer-events-none absolute -bottom-6 -left-2 select-none text-8xl font-extrabold leading-none text-white/10"
-                >
-                  01
-                </span>
-                <h3 className="relative text-xl font-extrabold md:text-2xl">
-                  خدمة منفردة
-                </h3>
-                <p className="relative mt-3 flex-1 text-sm leading-[2.1] text-white md:text-base">
-                  تعرف بالضبط ما تحتاجه؟ اختر خدمة أو أكثر، لكل منها نطاق ومدة
-                  تنفيذ واضحة، وتطلب ما تحتاجه فقط.
-                </p>
-                <a
-                  href="#all-services"
-                  className="relative mt-6 inline-flex items-center gap-2 self-start font-bold underline-offset-8 hover:underline"
-                >
-                  تصفح الخدمات الـ {services.length}
-                  <Icon name="arrow" className="h-5 w-5" />
-                </a>
-              </article>
-            </Reveal>
-
-            <Reveal direction="left" delay={150} className="h-full">
-              <article className="relative flex h-full flex-col overflow-hidden rounded-3xl bg-prime-dark p-8 text-white shadow-xl md:p-10">
-                <span
-                  aria-hidden="true"
-                  className="font-latin pointer-events-none absolute -bottom-6 -left-2 select-none text-8xl font-extrabold leading-none text-white/[0.06]"
-                >
-                  02
-                </span>
-                <h3 className="relative text-xl font-extrabold md:text-2xl">
-                  مسار جاهز
-                </h3>
-                <p className="relative mt-3 flex-1 text-sm leading-[2.1] text-white/85 md:text-base">
-                  لست متأكدًا من أين تبدأ؟ كل مسار يجمع الخدمات المناسبة لمرحلة
-                  معينة من مشروعك بمدة وزيارات محددة.
-                </p>
-                <a
-                  href="#packages"
-                  className="relative mt-6 inline-flex items-center gap-2 self-start font-bold text-prime-gold underline-offset-8 hover:underline"
-                >
-                  قارن المسارات الـ {packages.length}
-                  <Icon name="arrow" className="h-5 w-5" />
-                </a>
-              </article>
-            </Reveal>
-          </div>
-        </div>
-
-        {/* ============ كل الخدمات ============ */}
+        {/* ============ الأقسام ============ */}
         <div
-          id="all-services"
-          className="mx-auto mt-24 max-w-7xl scroll-mt-24 px-6 lg:px-10"
+          id="sections"
+          className="mx-auto max-w-7xl scroll-mt-24 px-6 pt-8 lg:px-10"
         >
           <Reveal>
-            <Eyebrow>All services</Eyebrow>
-            <SectionTitle>الخدمات المنفردة</SectionTitle>
+            <Eyebrow>What we do</Eyebrow>
+            <SectionTitle>أقسام خدماتنا</SectionTitle>
           </Reveal>
 
-          {/* بحث */}
-          <Reveal delay={100}>
-            <div className="relative mt-2 max-w-md">
-              <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-prime-dark/50">
-                <Icon name="search" className="h-5 w-5" />
-              </span>
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="ابحث عن خدمة، مثل: منيو أو تدريب"
-                aria-label="ابحث في الخدمات"
-                className="w-full border-0 border-b-2 border-prime-sand bg-white/60 py-3 pl-4 pr-12 text-base text-prime-dark outline-none transition-colors placeholder:text-prime-dark/40 focus:border-prime-terracotta focus:bg-white"
-              />
-            </div>
-          </Reveal>
-
-          {/* فلتر التصنيفات */}
-          <Reveal delay={200}>
-            <div
-              role="tablist"
-              aria-label="تصنيفات الخدمات"
-              className="prime-hide-scroll -mx-6 mt-6 flex gap-2 overflow-x-auto px-6 pb-2 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
-            >
-              {[{ id: "all", title: "الكل", count: services.length }]
-                .concat(
-                  categories.map((c) => ({
-                    id: c.id,
-                    title: c.title,
-                    count: counts[c.id],
-                  })),
-                )
-                .map((c) => {
-                  const on = active === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={on}
-                      onClick={() => setActive(c.id)}
-                      className={`flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-all ${
-                        on
-                          ? "bg-prime-dark text-white shadow-md"
-                          : "bg-white/70 text-prime-dark hover:bg-white"
-                      }`}
+          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {categories.map((c, i) => {
+              const t = THEMES[c.id];
+              const last = i === categories.length - 1;
+              return (
+                <Reveal
+                  key={c.id}
+                  delay={(i % 3) * 100}
+                  className={`h-full ${last ? "md:col-span-2 lg:col-span-3" : ""}`}
+                >
+                  <article
+                    id={`sec-${c.id}`}
+                    className={`group relative flex h-full scroll-mt-28 flex-col overflow-hidden rounded-3xl p-7 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl md:p-9 ${t.card}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`font-latin pointer-events-none absolute -bottom-8 -left-2 select-none text-[9rem] font-extrabold leading-none ${t.num}`}
                     >
-                      {c.id !== "all" && (
-                        <span
-                          className={`h-2.5 w-2.5 rounded-full ${THEMES[c.id].dot} ${on ? "ring-2 ring-white/60" : ""}`}
-                        />
-                      )}
+                      {pad(i + 1)}
+                    </span>
+                    <span
+                      className={`relative flex h-14 w-14 items-center justify-center rounded-full ${t.icon}`}
+                    >
+                      <Icon name={c.id} className="h-7 w-7" />
+                    </span>
+                    <h3 className="relative mt-6 text-xl font-extrabold md:text-2xl">
                       {c.title}
-                      <span
-                        className={`font-latin text-xs ${on ? "text-white/70" : "text-prime-dark/50"}`}
-                      >
-                        {c.count}
-                      </span>
-                    </button>
-                  );
-                })}
-            </div>
-          </Reveal>
-
-          {/* المجموعات */}
-          <div className="mt-10 space-y-14">
-            {groups.length === 0 && (
-              <p className="rounded-3xl bg-white/60 px-6 py-12 text-center text-base font-semibold text-prime-dark/70">
-                لا توجد خدمة مطابقة لبحثك. جرّب كلمة أخرى أو اختر "الكل".
-              </p>
-            )}
-
-            {groups.map(({ c, items }) => (
-              <section key={c.id} aria-label={c.title}>
-                <Reveal>
-                  <div className="mb-6 flex items-center gap-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-prime-dark text-white">
-                      <Icon name={c.id} className="h-6 w-6" />
-                    </span>
-                    <div className="flex-1">
-                      <h3 className="text-xl font-extrabold md:text-2xl">
-                        {c.title}
-                      </h3>
-                      <p className="text-sm text-prime-dark/70">{c.desc}</p>
-                    </div>
-                    <span className="font-latin rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-prime-dark/70">
-                      {items.length}
-                    </span>
-                  </div>
-                </Reveal>
-
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {items.map((s, i) => (
-                    <Reveal key={s.n} delay={(i % 3) * 100} className="h-full">
-                      <ServiceCard s={s} />
-                    </Reveal>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        </div>
-
-        {/* ============ المسارات ============ */}
-        <div
-          id="packages"
-          className="relative mt-24 scroll-mt-16 overflow-hidden bg-gradient-to-l from-prime-orange to-prime-terracotta py-20 text-white lg:py-28"
-        >
-          <div
-            aria-hidden="true"
-            className="absolute -right-24 -top-24 h-72 w-72 rounded-full border-[26px] border-white/10"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full border-[22px] border-white/10"
-          />
-
-          <div className="relative mx-auto max-w-6xl px-6 lg:px-10">
-            <Reveal>
-              <Eyebrow onGradient>Ready-made packages</Eyebrow>
-              <SectionTitle light>المسارات الجاهزة</SectionTitle>
-              <p className="max-w-xl text-sm leading-[2.1] text-white md:text-base">
-                كل مسار يجمع عدة خدمات بمدة محددة. اختر مسارًا لتعرف ما يشمله
-                وما يناسب مرحلة مشروعك.
-              </p>
-            </Reveal>
-
-            {/* تبويبات المسارات */}
-            <Reveal delay={120}>
-              <div
-                role="tablist"
-                aria-label="المسارات"
-                className="prime-hide-scroll -mx-6 mt-10 flex gap-3 overflow-x-auto px-6 pb-3 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0"
-              >
-                {packages.map((p) => {
-                  const on = p.id === pkgId;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={on}
-                      onClick={() => setPkgId(p.id)}
-                      className={`flex min-w-[9.5rem] shrink-0 flex-col items-start rounded-2xl px-5 py-4 text-right transition-all lg:min-w-0 ${
-                        on
-                          ? "bg-prime-cream text-prime-dark shadow-xl"
-                          : "bg-white/15 text-white hover:bg-white/25"
-                      }`}
+                    </h3>
+                    <p
+                      className={`relative mt-4 text-sm leading-[2.1] md:text-base ${t.sub} ${last ? "max-w-3xl" : ""}`}
                     >
-                      <span className="text-sm font-extrabold md:text-base">
-                        {p.short}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </Reveal>
-
-            {/* تفاصيل المسار */}
-            <div
-              key={pkg.id}
-              role="tabpanel"
-              className="prime-pop mt-4 rounded-3xl bg-prime-cream p-6 text-prime-dark shadow-2xl md:p-10"
-            >
-              <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-                <div className="max-w-xl">
-                  <h3 className="text-2xl font-extrabold md:text-3xl">
-                    {pkg.name}
-                  </h3>
-                  <span className="mt-3 block h-1 w-12 bg-prime-terracotta" />
-                  <p className="mt-4 text-sm leading-[2.1] text-prime-dark/85 md:text-base">
-                    <span className="font-bold text-prime-terracotta">
-                      تناسب:{" "}
-                    </span>
-                    {pkg.forWho}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-8 grid gap-3 sm:grid-cols-3">
-                {[
-                  { icon: "clock", label: "مدة التنفيذ", value: pkg.duration },
-                  { icon: "pin", label: "الزيارات", value: pkg.visits },
-                  {
-                    icon: "list",
-                    label: "عدد البنود",
-                    value: `${pkg.features.length} بندًا`,
-                  },
-                ].map((i) => (
-                  <div
-                    key={i.label}
-                    className="flex items-center gap-4 rounded-2xl bg-white/70 p-4"
-                  >
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-prime-terracotta text-white">
-                      <Icon name={i.icon} />
-                    </span>
-                    <span>
-                      <span className="block text-xs font-semibold text-prime-dark/60">
-                        {i.label}
-                      </span>
-                      <span className="block text-sm font-bold leading-[1.8]">
-                        {i.value}
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <h4 className="mt-10 text-lg font-extrabold">ما يشمله المسار</h4>
-              <ul className="mt-4 grid gap-x-8 gap-y-1 md:grid-cols-2">
-                {pkg.features.map((f) => (
-                  <li
-                    key={f.title}
-                    className="flex items-start gap-3 border-b border-prime-sand py-3"
-                  >
-                    <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-prime-terracotta">
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="h-3.5 w-3.5 fill-none stroke-white"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M5 12l5 5L19 7" />
-                      </svg>
-                    </span>
-                    <span>
-                      <span className="block text-sm font-bold leading-[1.9] md:text-base">
-                        {f.title}
-                      </span>
-                      {f.note && (
-                        <span className="block text-xs leading-[1.9] text-prime-dark/70 md:text-sm">
-                          {f.note}
-                        </span>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Btn to="/contact">اطلب هذا المسار</Btn>
-              </div>
-            </div>
+                      {c.about}
+                    </p>
+                  </article>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
 
@@ -879,14 +396,17 @@ export default function Services() {
                 className="absolute -bottom-20 -right-10 h-60 w-60 rounded-full bg-prime-terracotta/30 blur-3xl"
               />
               <h2 className="relative text-2xl font-extrabold leading-[1.6] md:text-4xl">
-                لست متأكدًا من الخدمة المناسبة؟
+                لست متأكدًا من أين تبدأ؟
               </h2>
               <p className="relative mx-auto mt-4 max-w-xl text-sm leading-[2.1] text-white/85 md:text-base">
-                احكِ لنا عن مشروعك ونرشّح لك الخدمة أو المسار الأنسب. وعند توقيع
-                عقد أحد المسارات تحصل على استشارة مجانية لمدة ساعتين.
+                اختر مسارًا جاهزًا يجمع لك الخدمات المناسبة لمرحلة مشروعك، أو
+                أخبرنا عن مشروعك ونرشّح لك الأنسب.
               </p>
-              <div className="relative mt-8">
-                <Btn to="/contact">تواصل معنا</Btn>
+              <div className="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <Btn to="/packages">شاهد المسارات</Btn>
+                <Btn to="/contact" variant="ghost">
+                  تواصل معنا
+                </Btn>
               </div>
             </div>
           </Reveal>
