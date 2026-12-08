@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Navbar from "../components/Navbar/Navbar";
-import { packages } from "../data/servicesData";
+
+/* ترتيب المسارات ومدتها بالأيام. كل الكلام في ar.json و en.json */
+const PACKAGES = [
+  { id: "build", days: 10 },
+  { id: "setup", days: 15 },
+  { id: "recovery", days: 25 },
+  { id: "complete", days: 25 },
+  { id: "pro", days: 60 },
+];
 
 const THEMES = {
   assess: {
@@ -123,8 +132,7 @@ function Reveal({ children, delay = 0, direction = "up", className = "" }) {
 
   const hidden = {
     up: "translate-y-10",
-    right: "translate-x-10",
-    left: "-translate-x-10",
+    end: "rtl:-translate-x-10 ltr:translate-x-10",
     scale: "scale-95",
   }[direction];
 
@@ -134,7 +142,7 @@ function Reveal({ children, delay = 0, direction = "up", className = "" }) {
       style={{ transitionDelay: `${delay}ms` }}
       className={`transition-all duration-700 ease-out ${
         shown
-          ? "translate-x-0 translate-y-0 scale-100 opacity-100"
+          ? "translate-y-0 scale-100 opacity-100 rtl:translate-x-0 ltr:translate-x-0"
           : `opacity-0 ${hidden}`
       } ${className}`}
     >
@@ -191,7 +199,7 @@ function Counter({ to, prefix = "" }) {
 function SectionTitle({ children }) {
   return (
     <div className="mb-6">
-      <h2 className="font-arabic text-2xl font-extrabold text-prime-dark md:text-4xl">
+      <h2 className="font-arabic text-2xl font-extrabold text-prime-dark ltr:font-latin md:text-4xl">
         {children}
       </h2>
       <span className="mt-3 block h-1 w-14 bg-prime-terracotta" />
@@ -232,30 +240,36 @@ function Btn({ to, href, variant = "primary", children }) {
 }
 
 /* ------------------------------------------------------------------
-   الصفحة: المسارات الجاهزة فقط
+   الصفحة: المسارات الجاهزة
 ------------------------------------------------------------------- */
 export default function Packages() {
-  const [pkgId, setPkgId] = useState(packages[0].id);
-  const [mOpen, setMOpen] = useState(packages[0].id); // أكورديون الموبايل
+  const { t } = useTranslation();
+  const packages = PACKAGES.map((p) => ({
+    ...p,
+    ...t(`packages.items.${p.id}`, { returnObjects: true }),
+  }));
+
+  const [pkgId, setPkgId] = useState(PACKAGES[0].id);
+  const [mOpen, setMOpen] = useState(PACKAGES[0].id); // أكورديون الموبايل
   const [showAll, setShowAll] = useState(false);
   const idx = packages.findIndex((p) => p.id === pkgId);
   const pkg = packages[idx];
   const themeKey = PATH_THEME[pkg.id];
-  const t = THEMES[themeKey];
+  const theme = THEMES[themeKey];
 
-  const days = packages.map((p) => parseInt(p.duration, 10));
+  const days = packages.map((p) => p.days);
   const stats = [
-    { to: packages.length, label: "مسارات جاهزة بحسب مرحلة مشروعك" },
+    { to: packages.length, label: t("packages.stats.paths") },
     {
       text: `${Math.min(...days)}–${Math.max(...days)}`,
       latin: true,
-      label: "يومًا مدة التنفيذ بحسب المسار",
+      label: t("packages.stats.days"),
     },
     {
       to: Math.max(...packages.map((p) => p.features.length)),
-      label: "بندًا في أشمل مسار",
+      label: t("packages.stats.items"),
     },
-    { text: "مجانًا", label: "استشارة عند توقيع عقد أحد المسارات" },
+    { text: t("packages.stats.free"), label: t("packages.stats.consult") },
   ];
 
   const goPath = (id) => {
@@ -273,10 +287,7 @@ export default function Packages() {
   return (
     <>
       <Navbar />
-      <section
-        dir="rtl"
-        className="overflow-hidden bg-prime-cream pt-[72px] font-arabic text-prime-dark"
-      >
+      <section className="overflow-hidden bg-prime-cream pt-[72px] font-arabic text-prime-dark ltr:font-latin">
         <style>{`
           @keyframes prime-pop { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
           .prime-pop { animation: prime-pop .45s ease-out both; }
@@ -289,11 +300,11 @@ export default function Packages() {
         <div className="relative isolate overflow-hidden bg-prime-dark pb-32 pt-14 lg:pb-40 lg:pt-20">
           <div
             aria-hidden="true"
-            className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-prime-terracotta/30 blur-3xl"
+            className="absolute -end-24 -top-24 -z-10 h-80 w-80 rounded-full bg-prime-terracotta/30 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="absolute -bottom-32 right-0 -z-10 h-96 w-96 rounded-full bg-prime-orange/20 blur-3xl"
+            className="absolute -bottom-32 start-0 -z-10 h-96 w-96 rounded-full bg-prime-orange/20 blur-3xl"
           />
           <div
             aria-hidden="true"
@@ -308,36 +319,34 @@ export default function Packages() {
           <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1.15fr_1fr] lg:px-10">
             <div>
               <Reveal>
-                <Eyebrow light>Our packages</Eyebrow>
+                <Eyebrow light>{t("packages.hero.eyebrow")}</Eyebrow>
               </Reveal>
               <Reveal delay={120}>
-                <h1 className="max-w-2xl text-3xl font-extrabold leading-[1.5] text-white md:text-5xl md:leading-[1.45]">
-                  مسارات جاهزة،
+                <h2 className="max-w-2xl text-3xl font-extrabold leading-[1.5] text-white md:text-5xl md:leading-[1.45]">
+                  {t("packages.hero.title")}
                   <span className="block text-prime-terracotta">
-                    لكل مرحلة من مشروعك
+                    {t("packages.hero.highlight")}
                   </span>
-                </h1>
+                </h2>
               </Reveal>
               <Reveal delay={240}>
                 <p className="mt-5 max-w-xl text-base leading-[2.1] text-white/80 md:text-lg">
-                  {packages.length} مسارات تجمع لك الخدمات المناسبة بمدة وزيارات
-                  محددة. اختر المسار الأنسب لمرحلة مشروعك، من التأسيس السريع حتى
-                  الانطلاقة الاحترافية.
+                  {t("packages.hero.text", { total: packages.length })}
                 </p>
               </Reveal>
               <Reveal delay={360}>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <Btn href="#packages">استعرض المسارات</Btn>
+                  <Btn href="#packages">{t("packages.hero.button")}</Btn>
                   <Btn to="/services" variant="ghost">
-                    أقسام خدماتنا
+                    {t("packages.hero.services")}
                   </Btn>
                 </div>
               </Reveal>
             </div>
 
             {/* خريطة المسارات */}
-            <Reveal direction="left" delay={200} className="relative">
-              <div className="absolute -bottom-8 -left-8 h-48 w-48 rounded-full border-[20px] border-white/10" />
+            <Reveal direction="end" delay={200} className="relative">
+              <div className="absolute -bottom-8 -end-8 h-48 w-48 rounded-full border-[20px] border-white/10" />
               <div className="relative rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm md:p-6">
                 <p className="font-latin mb-3 px-3 text-xs font-semibold uppercase tracking-[0.3em] text-prime-orange">
                   Path map
@@ -350,7 +359,7 @@ export default function Packages() {
                         <button
                           type="button"
                           onClick={() => goPath(pk.id)}
-                          className="flex w-full items-center gap-4 rounded-xl px-3 py-2.5 text-right transition-colors hover:bg-white/10"
+                          className="flex w-full items-center gap-4 rounded-xl px-3 py-2.5 text-start transition-colors hover:bg-white/10"
                         >
                           <span
                             className={`font-latin flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ring-2 ring-white/20 ${THEMES[k].dot} ${isLight(k) ? "text-prime-dark" : "text-white"}`}
@@ -376,7 +385,7 @@ export default function Packages() {
             aria-hidden="true"
             viewBox="0 0 1440 80"
             preserveAspectRatio="none"
-            className="absolute bottom-0 left-0 h-12 w-full text-prime-cream lg:h-20"
+            className="absolute bottom-0 left-0 h-12 w-full text-prime-cream ltr:-scale-x-100 lg:h-20"
           >
             <path
               fill="currentColor"
@@ -420,11 +429,10 @@ export default function Packages() {
           className="mx-auto mt-24 max-w-7xl scroll-mt-20 px-6 lg:px-10"
         >
           <Reveal>
-            <Eyebrow>Ready-made packages</Eyebrow>
-            <SectionTitle>المسارات الجاهزة</SectionTitle>
+            <Eyebrow>{t("packages.list.eyebrow")}</Eyebrow>
+            <SectionTitle>{t("packages.list.title")}</SectionTitle>
             <p className="max-w-xl text-sm leading-[2.1] text-prime-dark/80 md:text-base">
-              كل مسار يجمع عدة خدمات بمدة محددة. اختر مسارًا لتعرف ما يشمله وما
-              يناسب مرحلة مشروعك.
+              {t("packages.list.text")}
             </p>
           </Reveal>
 
@@ -453,11 +461,11 @@ export default function Packages() {
                         setMOpen(open ? null : p.id);
                         setShowAll(false);
                       }}
-                      className={`relative flex w-full items-center gap-4 p-5 text-right ${th.card}`}
+                      className={`relative flex w-full items-center gap-4 p-5 text-start ${th.card}`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`font-latin pointer-events-none absolute -bottom-4 -left-1 select-none text-7xl font-extrabold leading-none ${th.num}`}
+                        className={`font-latin pointer-events-none absolute -bottom-4 -end-1 select-none text-7xl font-extrabold leading-none ${th.num}`}
                       >
                         {pad(i + 1)}
                       </span>
@@ -479,7 +487,9 @@ export default function Packages() {
                           </span>
                           <span className="flex items-center gap-1.5">
                             <Icon name="list" className="h-4 w-4" />
-                            {p.features.length} بندًا
+                            {t("packages.itemCount", {
+                              count: p.features.length,
+                            })}
                           </span>
                         </span>
                       </span>
@@ -507,8 +517,8 @@ export default function Packages() {
                       >
                         <div className="p-5">
                           <p className="text-sm leading-[2.1] text-prime-dark/85">
-                            <span className="font-extrabold text-prime-terracotta">
-                              تناسب:{" "}
+                            <span className="block font-extrabold text-prime-terracotta">
+                              {p.forWhoLabel}
                             </span>
                             {p.forWho}
                           </p>
@@ -517,12 +527,12 @@ export default function Packages() {
                             {[
                               {
                                 icon: "clock",
-                                label: "مدة التنفيذ",
+                                label: t("packages.labels.duration"),
                                 value: p.duration,
                               },
                               {
                                 icon: "pin",
-                                label: "الزيارات",
+                                label: t("packages.labels.visits"),
                                 value: p.visits,
                               },
                             ].map((f) => (
@@ -549,7 +559,7 @@ export default function Packages() {
                           </div>
 
                           <h4 className="mt-6 text-base font-extrabold">
-                            ما يشمله المسار
+                            {t("packages.labels.includes")}
                           </h4>
                           <ul className="mt-2">
                             {list.map((f, n) => (
@@ -583,13 +593,15 @@ export default function Packages() {
                               className="mt-3 w-full rounded-2xl border-2 border-prime-sand py-3 text-sm font-bold text-prime-dark transition-colors hover:bg-prime-cream"
                             >
                               {showAll
-                                ? "إخفاء البنود"
-                                : `عرض كل البنود (${p.features.length})`}
+                                ? t("packages.labels.hide")
+                                : `${t("packages.labels.showAll")} (${p.features.length})`}
                             </button>
                           )}
 
                           <div className="mt-5 flex flex-col">
-                            <Btn to="/contact">اطلب هذا المسار</Btn>
+                            <Btn to="/contact">
+                              {t("packages.labels.request")}
+                            </Btn>
                           </div>
                         </div>
                       </div>
@@ -606,7 +618,7 @@ export default function Packages() {
             <Reveal delay={120}>
               <div
                 role="tablist"
-                aria-label="المسارات"
+                aria-label={t("nav.packages")}
                 className="prime-hide-scroll -mx-6 mt-8 flex snap-x gap-4 overflow-x-auto px-6 py-4 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0"
               >
                 {packages.map((p, i) => {
@@ -620,7 +632,7 @@ export default function Packages() {
                       role="tab"
                       aria-selected={on}
                       onClick={() => setPkgId(p.id)}
-                      className={`group relative flex min-h-[10.5rem] min-w-[11.5rem] shrink-0 snap-start flex-col overflow-hidden rounded-2xl p-5 text-right transition-all duration-300 lg:min-w-0 ${th.card} ${
+                      className={`group relative flex min-h-[10.5rem] min-w-[11.5rem] shrink-0 snap-start flex-col overflow-hidden rounded-2xl p-5 text-start transition-all duration-300 lg:min-w-0 ${th.card} ${
                         on
                           ? "-translate-y-1 shadow-2xl ring-4 ring-white"
                           : "opacity-80 shadow-md hover:-translate-y-1 hover:opacity-100"
@@ -628,7 +640,7 @@ export default function Packages() {
                     >
                       <span
                         aria-hidden="true"
-                        className={`font-latin pointer-events-none absolute -bottom-5 -left-1 select-none text-7xl font-extrabold leading-none ${th.num}`}
+                        className={`font-latin pointer-events-none absolute -bottom-5 -end-1 select-none text-7xl font-extrabold leading-none ${th.num}`}
                       >
                         {pad(i + 1)}
                       </span>
@@ -658,16 +670,18 @@ export default function Packages() {
               role="tabpanel"
               className="prime-pop mt-4 overflow-hidden rounded-3xl bg-white shadow-2xl"
             >
-              <div className={`relative overflow-hidden p-8 md:p-12 ${t.card}`}>
+              <div
+                className={`relative overflow-hidden p-8 md:p-12 ${theme.card}`}
+              >
                 <span
                   aria-hidden="true"
-                  className={`font-latin pointer-events-none absolute -bottom-10 -left-2 select-none text-[11rem] font-extrabold leading-none ${t.num}`}
+                  className={`font-latin pointer-events-none absolute -bottom-10 -end-2 select-none text-[11rem] font-extrabold leading-none ${theme.num}`}
                 >
                   {pad(idx + 1)}
                 </span>
                 <div className="relative max-w-2xl">
                   <span
-                    className={`font-latin text-xs font-bold tracking-[0.3em] ${t.sub}`}
+                    className={`font-latin text-xs font-bold tracking-[0.3em] ${theme.sub}`}
                   >
                     PATH {pad(idx + 1)}
                   </span>
@@ -675,9 +689,11 @@ export default function Packages() {
                     {pkg.name}
                   </h3>
                   <p
-                    className={`mt-4 text-sm leading-[2.1] md:text-base ${t.sub}`}
+                    className={`mt-4 text-sm leading-[2.1] md:text-base ${theme.sub}`}
                   >
-                    <span className="font-extrabold">تناسب: </span>
+                    <span className="block font-extrabold">
+                      {pkg.forWhoLabel}
+                    </span>
                     {pkg.forWho}
                   </p>
                 </div>
@@ -686,14 +702,20 @@ export default function Packages() {
                   {[
                     {
                       icon: "clock",
-                      label: "مدة التنفيذ",
+                      label: t("packages.labels.duration"),
                       value: pkg.duration,
                     },
-                    { icon: "pin", label: "الزيارات", value: pkg.visits },
+                    {
+                      icon: "pin",
+                      label: t("packages.labels.visits"),
+                      value: pkg.visits,
+                    },
                     {
                       icon: "list",
-                      label: "عدد البنود",
-                      value: `${pkg.features.length} بندًا`,
+                      label: t("packages.labels.count"),
+                      value: t("packages.itemCount", {
+                        count: pkg.features.length,
+                      }),
                     },
                   ].map((i) => (
                     <div
@@ -707,7 +729,7 @@ export default function Packages() {
                       </span>
                       <span>
                         <span
-                          className={`block text-xs font-semibold ${t.sub}`}
+                          className={`block text-xs font-semibold ${theme.sub}`}
                         >
                           {i.label}
                         </span>
@@ -722,7 +744,7 @@ export default function Packages() {
 
               <div className="p-8 md:p-12">
                 <h4 className="text-lg font-extrabold md:text-xl">
-                  ما يشمله المسار
+                  {t("packages.labels.includes")}
                 </h4>
                 <ul className="mt-4 grid gap-x-10 gap-y-1 md:grid-cols-2">
                   {pkg.features.map((f, n) => (
@@ -731,7 +753,7 @@ export default function Packages() {
                       className="flex items-start gap-3 border-b border-prime-sand py-3.5"
                     >
                       <span
-                        className={`font-latin mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${t.dot} ${isLight(themeKey) ? "text-prime-dark" : "text-white"}`}
+                        className={`font-latin mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${theme.dot} ${isLight(themeKey) ? "text-prime-dark" : "text-white"}`}
                       >
                         {pad(n + 1)}
                       </span>
@@ -751,9 +773,9 @@ export default function Packages() {
 
                 <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-sm font-semibold text-prime-dark/70">
-                    عاجبك المسار؟ كلمنا ونرتب لك زيارة البداية.
+                    {t("packages.labels.interested")}
                   </p>
-                  <Btn to="/contact">اطلب هذا المسار</Btn>
+                  <Btn to="/contact">{t("packages.labels.request")}</Btn>
                 </div>
               </div>
             </div>
@@ -766,21 +788,20 @@ export default function Packages() {
             <div className="relative overflow-hidden rounded-3xl bg-prime-dark px-8 py-12 text-center text-white shadow-xl md:px-16 md:py-16">
               <div
                 aria-hidden="true"
-                className="absolute -left-16 -top-16 h-56 w-56 rounded-full border-[22px] border-white/10"
+                className="absolute -end-16 -top-16 h-56 w-56 rounded-full border-[22px] border-white/10"
               />
               <div
                 aria-hidden="true"
-                className="absolute -bottom-20 -right-10 h-60 w-60 rounded-full bg-prime-terracotta/30 blur-3xl"
+                className="absolute -bottom-20 -start-10 h-60 w-60 rounded-full bg-prime-terracotta/30 blur-3xl"
               />
               <h2 className="relative text-2xl font-extrabold leading-[1.6] md:text-4xl">
-                لست متأكدًا من المسار المناسب؟
+                {t("packages.cta.title")}
               </h2>
               <p className="relative mx-auto mt-4 max-w-xl text-sm leading-[2.1] text-white/85 md:text-base">
-                أخبرنا عن مشروعك ونرشّح لك الأنسب. وعند توقيع عقد أحد المسارات
-                تحصل على استشارة مجانية لمدة ساعتين.
+                {t("packages.cta.text")}
               </p>
               <div className="relative mt-8">
-                <Btn to="/contact">تواصل معنا</Btn>
+                <Btn to="/contact">{t("nav.contact")}</Btn>
               </div>
             </div>
           </Reveal>

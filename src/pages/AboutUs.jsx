@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { Trans, useTranslation } from "react-i18next";
 import Navbar from "../components/Navbar/Navbar";
 import imageAbout from "../../public/867632730_18097488959384039_7457451212607472903_n.jpg";
-/* ------------------------------------------------------------------
-   الصور: روابط Unsplash. لو عايز صور عندك حطها في public/images
-------------------------------------------------------------------- */
+
 const img = (id, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 
@@ -12,69 +11,13 @@ const IMAGES = {
   hero: img("photo-1517248135467-4c7edcad34c4"), // مطعم من الداخل
 };
 
-/* أرقام الصفحة - اتأكد منها مع العميل قبل النشر */
 const stats = [
-  { to: 20, prefix: "+", label: "سنة خبرة في الأغذية والمشروبات" },
-  { to: 7, label: "خدمات تشغيلية متخصصة" },
-  { to: 10, prefix: "+", label: "شريك نجاح في التشغيل والتسويق" },
-  { text: "جدة", label: "مقرنا الرئيسي، والرياض قريبًا" },
+  { id: "experience", to: 20, prefix: "+" },
+  { id: "services", to: 7 },
+  { id: "partners", to: 10, prefix: "+" },
+  { id: "city", isText: true },
 ];
 
-const goals = [
-  {
-    title: "هندسة الكفاءة",
-    text: "بناء منظومة معقدة في تصميمها، بسيطة في تنفيذها لضمان الكفاءة التشغيلية.",
-  },
-  {
-    title: "الريادة الابتكارية",
-    text: "استباق تغيرات السوق بابتكار نماذج عمل مرنة تتكيف مع السلوك المستقبلي للمستهلك.",
-  },
-  {
-    title: "خدمة العملاء",
-    text: "تحقيق التميز في خدمة العملاء عبر تقديم تجربة استثنائية تفوق توقعاتهم.",
-  },
-  {
-    title: "إدارة العائد",
-    text: "السيطرة على سلاسل الإمداد وتكاليف التشغيل لتحقيق أقصى هامش ربح ممكن.",
-  },
-];
-
-/* مراحل العمل = الخدمات السبع من الـ PDF */
-const steps = [
-  "التقييم والتحليل",
-  "تطوير الفكرة والهوية",
-  "تطوير المنيو والمنتجات",
-  "تصميم المطبخ وتجهيزه",
-  "بناء أنظمة التشغيل",
-  "تأهيل الفريق وتدريبه",
-  "إدارة الافتتاح والمتابعة",
-];
-
-/* أسماء شركاء النجاح (واضحة في الـ PDF). استبدلها باللوجوهات لما تتوفر */
-const partners = [
-  "SILW Coffee & More",
-  "أم رواش",
-  "بيسو",
-  "Zenza Cafe",
-  "Smoke Factory",
-  "سليق زمان",
-  "أسماك طروة",
-  "سلطان السمك",
-  "3S Roastery & Cafe",
-  "MA Cafe",
-  "Kavino Cafe",
-  "Agave Restaurant",
-];
-
-const whyPoints = [
-  "خبرة حقيقية تمتد لأكثر من 20 سنة",
-  "فهم عميق لقطاع المطاعم والضيافة",
-  "شريك استراتيجي من الفكرة إلى التوسع",
-];
-
-/* ------------------------------------------------------------------
-   Reveal: يظهر العنصر بحركة لما يدخل الشاشة (مرة واحدة)
-------------------------------------------------------------------- */
 function Reveal({ children, delay = 0, direction = "up", className = "" }) {
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
@@ -104,8 +47,8 @@ function Reveal({ children, delay = 0, direction = "up", className = "" }) {
 
   const hidden = {
     up: "translate-y-10",
-    right: "translate-x-10",
-    left: "-translate-x-10",
+    // جاي من ناحية نهاية السطر: شمال في العربي ويمين في الإنجليزي
+    end: "rtl:-translate-x-10 ltr:translate-x-10",
     scale: "scale-95",
   }[direction];
 
@@ -114,9 +57,7 @@ function Reveal({ children, delay = 0, direction = "up", className = "" }) {
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
       className={`transition-all duration-700 ease-out ${
-        shown
-          ? "translate-x-0 translate-y-0 scale-100 opacity-100"
-          : `opacity-0 ${hidden}`
+        shown ? "translate-y-0 scale-100 opacity-100" : `opacity-0 ${hidden}`
       } ${className}`}
     >
       {children}
@@ -124,7 +65,6 @@ function Reveal({ children, delay = 0, direction = "up", className = "" }) {
   );
 }
 
-/* عدّاد أرقام بيعدّ لما يدخل الشاشة */
 function Counter({ to, prefix = "" }) {
   const ref = useRef(null);
   const [val, setVal] = useState(0);
@@ -174,7 +114,7 @@ function SectionTitle({ children, light = false }) {
   return (
     <div className="mb-6">
       <h2
-        className={`font-arabic text-2xl font-extrabold md:text-4xl ${
+        className={`font-arabic text-2xl font-extrabold ltr:font-latin md:text-4xl ${
           light ? "text-white" : "text-prime-dark"
         }`}
       >
@@ -227,13 +167,19 @@ function GhostButton({ to, children }) {
 }
 
 export default function AboutUs() {
+  const { t } = useTranslation();
+  const list = (key) => t(key, { returnObjects: true });
+  const goals = list("about.goals.items");
+  const steps = list("about.steps.items");
+  const partners = list("about.partners.items");
+  const whyPoints = list("about.why.points");
+
   return (
     <>
       <Navbar />
       <section
         id="about"
-        dir="rtl"
-        className="overflow-hidden bg-prime-cream pt-[72px] font-arabic text-prime-dark"
+        className="overflow-hidden bg-prime-cream pt-[72px] font-arabic text-prime-dark ltr:font-latin"
       >
         <style>{`
           @keyframes prime-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -246,11 +192,11 @@ export default function AboutUs() {
         <div className="relative isolate overflow-hidden bg-prime-dark pb-32 pt-14 lg:pb-40 lg:pt-20">
           <div
             aria-hidden="true"
-            className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-prime-terracotta/30 blur-3xl"
+            className="absolute -end-24 -top-24 -z-10 h-80 w-80 rounded-full bg-prime-terracotta/30 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="absolute -bottom-32 right-0 -z-10 h-96 w-96 rounded-full bg-prime-orange/20 blur-3xl"
+            className="absolute -bottom-32 start-0 -z-10 h-96 w-96 rounded-full bg-prime-orange/20 blur-3xl"
           />
           <div
             aria-hidden="true"
@@ -265,47 +211,50 @@ export default function AboutUs() {
           <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1.15fr_1fr] lg:px-10">
             <div>
               <Reveal>
-                <Eyebrow light>About Prime</Eyebrow>
+                <Eyebrow light>{t("about.hero.eyebrow")}</Eyebrow>
               </Reveal>
               <Reveal delay={120}>
-                <h1 className="max-w-2xl text-3xl font-extrabold leading-[1.5] text-white md:text-5xl md:leading-[1.45]">
-                  نحوّل أفكار الضيافة الطموحة إلى{" "}
+                <h2 className="max-w-2xl text-3xl font-extrabold leading-[1.5] text-white md:text-5xl md:leading-[1.45]">
+                  {t("about.hero.title")}{" "}
                   <span className="text-prime-terracotta">
-                    كيانات ربحية مستدامة
+                    {t("about.hero.highlight")}
                   </span>
-                </h1>
+                </h2>
               </Reveal>
               <Reveal delay={240}>
                 <p className="mt-5 max-w-xl text-base leading-[2.1] text-white/80 md:text-lg">
-                  المحرك التشغيلي والذراع الاستشاري لرواد الأعمال في قطاع
-                  الأغذية والمشروبات، بخبرة تمتد لأكثر من 20 سنة.
+                  {t("about.hero.text")}
                 </p>
               </Reveal>
               <Reveal delay={360}>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <PrimaryButton to="/contact">تواصل معنا</PrimaryButton>
-                  <GhostButton to="/services">تعرّف على خدماتنا</GhostButton>
+                  <PrimaryButton to="/contact">
+                    {t("nav.contact")}
+                  </PrimaryButton>
+                  <GhostButton to="/services">
+                    {t("about.hero.services")}
+                  </GhostButton>
                 </div>
               </Reveal>
             </div>
 
             <Reveal
-              direction="left"
+              direction="end"
               delay={200}
               className="relative mx-auto w-full max-w-sm lg:max-w-md"
             >
               {/* إطار مزاح خلف الصورة */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 -translate-x-4 translate-y-4 rounded-3xl border-2 border-prime-terracotta"
+                className="absolute inset-0 translate-y-4 rtl:-translate-x-4 ltr:translate-x-4 rounded-3xl border-2 border-prime-terracotta"
               />
               <img
                 src={imageAbout}
-                alt="صالة مطعم"
+                alt={t("about.hero.imageAlt")}
                 className="relative h-80 w-full rounded-3xl bg-prime-sand object-cover shadow-2xl md:h-[26rem]"
               />
               {/* شارة الخبرة */}
-              <div className="absolute -bottom-6 -right-3 flex items-center gap-3 rounded-2xl bg-prime-terracotta px-5 py-3 text-white shadow-xl md:-right-6">
+              <div className="absolute -bottom-6 -start-3 flex items-center gap-3 rounded-2xl bg-prime-terracotta px-5 py-3 text-white shadow-xl md:-start-6">
                 <span
                   dir="ltr"
                   className="font-latin text-3xl font-extrabold leading-none md:text-4xl"
@@ -313,9 +262,9 @@ export default function AboutUs() {
                   +20
                 </span>
                 <span className="text-xs font-bold leading-[1.6] md:text-sm">
-                  سنة خبرة في
+                  {t("about.hero.badgeLine1")}
                   <br />
-                  الأغذية والمشروبات
+                  {t("about.hero.badgeLine2")}
                 </span>
               </div>
             </Reveal>
@@ -325,7 +274,7 @@ export default function AboutUs() {
             aria-hidden="true"
             viewBox="0 0 1440 80"
             preserveAspectRatio="none"
-            className="absolute bottom-0 left-0 h-12 w-full text-prime-cream lg:h-20"
+            className="absolute bottom-0 left-0 h-12 w-full text-prime-cream ltr:-scale-x-100 lg:h-20"
           >
             <path
               fill="currentColor"
@@ -340,14 +289,18 @@ export default function AboutUs() {
             <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-prime-sand shadow-xl lg:grid-cols-4">
               {stats.map((s) => (
                 <div
-                  key={s.label}
+                  key={s.id}
                   className="flex flex-col items-center bg-white px-4 py-7 text-center md:py-9"
                 >
                   <span className="text-3xl font-extrabold text-prime-terracotta md:text-5xl">
-                    {s.text ? s.text : <Counter to={s.to} prefix={s.prefix} />}
+                    {s.isText ? (
+                      t(`about.stats.${s.id}.value`)
+                    ) : (
+                      <Counter to={s.to} prefix={s.prefix} />
+                    )}
                   </span>
                   <span className="mt-2 text-xs font-semibold leading-[1.9] text-prime-dark/75 md:text-sm">
-                    {s.label}
+                    {t(`about.stats.${s.id}.label`)}
                   </span>
                 </div>
               ))}
@@ -358,17 +311,12 @@ export default function AboutUs() {
         {/* ============ من نحن ============ */}
         <div className="mx-auto mt-24 grid max-w-7xl gap-10 px-6 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-10">
           <Reveal>
-            <Eyebrow>Who we are</Eyebrow>
-            <SectionTitle>مَنْ نحن؟</SectionTitle>
+            <Eyebrow>{t("about.who.eyebrow")}</Eyebrow>
+            <SectionTitle>{t("about.who.title")}</SectionTitle>
           </Reveal>
           <Reveal delay={150}>
             <p className="text-base leading-[2.2] text-prime-dark/90 md:text-lg">
-              نحن المحرك التشغيلي والذراع الاستشاري لرواد الأعمال في قطاع
-              الأغذية والمشروبات. كيان متخصص في هندسة المشاريع وتحويل مفاهيم
-              الضيافة من مجرد «أفكار طموحة» إلى «كيانات ربحية مستدامة». لا نكتفي
-              بالإدارة، بل نصمم الأنظمة التي تضمن التفوق التشغيلي والتوسع في سوق
-              لا يقبل إلا الأقوياء. بفريق عمل احترافي وبخبرة تمتد لأكثر من 20
-              سنة في مجال الأغذية والمشروبات.
+              {t("about.who.text")}
             </p>
           </Reveal>
         </div>
@@ -376,8 +324,8 @@ export default function AboutUs() {
         {/* ============ الرؤية والرسالة ============ */}
         <div className="mx-auto mt-24 max-w-6xl px-6 lg:px-10">
           <Reveal>
-            <Eyebrow>Vision &amp; Mission</Eyebrow>
-            <SectionTitle>الرؤية والرسالة</SectionTitle>
+            <Eyebrow>{t("about.vm.eyebrow")}</Eyebrow>
+            <SectionTitle>{t("about.vm.title")}</SectionTitle>
           </Reveal>
 
           <Reveal delay={120}>
@@ -386,7 +334,7 @@ export default function AboutUs() {
               <article className="relative overflow-hidden bg-white/80 p-8 md:p-12">
                 <span
                   aria-hidden="true"
-                  className="font-latin pointer-events-none absolute -bottom-6 -left-4 select-none text-7xl font-extrabold leading-none text-prime-sand md:text-8xl"
+                  className="font-latin pointer-events-none absolute -bottom-6 -end-4 select-none text-7xl font-extrabold leading-none text-prime-sand md:text-8xl"
                 >
                   VISION
                 </span>
@@ -405,17 +353,14 @@ export default function AboutUs() {
                     </svg>
                   </span>
                   <span className="font-latin mt-6 block text-xs font-semibold uppercase tracking-[0.3em] text-prime-terracotta">
-                    01 — Our Vision
+                    {t("about.vm.vision.label")}
                   </span>
                   <h3 className="mt-2 text-2xl font-extrabold md:text-3xl">
-                    الرؤية
+                    {t("about.vm.vision.title")}
                   </h3>
                   <span className="mt-3 block h-1 w-12 bg-prime-terracotta" />
                   <p className="mt-5 pb-10 text-sm leading-[2.2] text-prime-dark/90 md:text-base">
-                    أن نكون المهندس الأول لمنظومة الضيافة الحديثة في المنطقة؛
-                    عبر صياغة معايير تشغيلية عالمية تضع شركاءنا في صدارة المشهد
-                    الاستثماري، ونقود التحول من الإدارة التقليدية إلى الإدارة
-                    الذكية القائمة على البيانات.
+                    {t("about.vm.vision.text")}
                   </p>
                 </div>
               </article>
@@ -424,7 +369,7 @@ export default function AboutUs() {
               <article className="relative overflow-hidden bg-prime-dark p-8 text-white md:p-12">
                 <span
                   aria-hidden="true"
-                  className="font-latin pointer-events-none absolute -bottom-6 -left-4 select-none text-7xl font-extrabold leading-none text-white/5 md:text-8xl"
+                  className="font-latin pointer-events-none absolute -bottom-6 -end-4 select-none text-7xl font-extrabold leading-none text-white/5 md:text-8xl"
                 >
                   MISSION
                 </span>
@@ -444,18 +389,14 @@ export default function AboutUs() {
                     </svg>
                   </span>
                   <span className="font-latin mt-6 block text-xs font-semibold uppercase tracking-[0.3em] text-prime-orange">
-                    02 — Our Mission
+                    {t("about.vm.mission.label")}
                   </span>
                   <h3 className="mt-2 text-2xl font-extrabold md:text-3xl">
-                    الرسالة
+                    {t("about.vm.mission.title")}
                   </h3>
                   <span className="mt-3 block h-1 w-12 bg-prime-orange" />
                   <p className="mt-5 pb-10 text-sm leading-[2.2] text-white/90 md:text-base">
-                    صناعة الفارق التنافسي لشركائنا من خلال تقديم حلول تبدأ من
-                    ابتكار المفاهيم واختراق الأسواق، وصولاً إلى ذروة الكفاءة
-                    التشغيلية. التزامنا هو تحويل «التعقيدات التشغيلية» إلى
-                    «عمليات انسيابية» تضمن استدامة العمليات التشغيلية وخدمة
-                    العملاء.
+                    {t("about.vm.mission.text")}
                   </p>
                 </div>
               </article>
@@ -466,8 +407,8 @@ export default function AboutUs() {
         {/* ============ الأهداف ============ */}
         <div className="mx-auto mt-24 max-w-7xl px-6 lg:px-10">
           <Reveal>
-            <Eyebrow>Our goals</Eyebrow>
-            <SectionTitle>الأهداف</SectionTitle>
+            <Eyebrow>{t("about.goals.eyebrow")}</Eyebrow>
+            <SectionTitle>{t("about.goals.title")}</SectionTitle>
           </Reveal>
 
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -476,7 +417,8 @@ export default function AboutUs() {
                 <article className="group relative h-full overflow-hidden rounded-3xl bg-white/70 p-7 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
                   <span
                     aria-hidden="true"
-                    className="font-latin absolute -left-2 -top-4 select-none text-7xl font-extrabold text-prime-sand transition-colors group-hover:text-prime-terracotta/30"
+                    dir="ltr"
+                    className="font-latin absolute -end-2 -top-4 select-none text-7xl font-extrabold text-prime-sand transition-colors group-hover:text-prime-terracotta/30"
                   >
                     0{i + 1}
                   </span>
@@ -495,18 +437,17 @@ export default function AboutUs() {
         </div>
 
         {/* ============ رحلة العمل ============ */}
-        <div className="relative mt-24 overflow-hidden bg-gradient-to-l from-prime-orange to-prime-terracotta py-20 text-white lg:py-28">
+        <div className="relative mt-24 overflow-hidden bg-gradient-to-l ltr:bg-gradient-to-r from-prime-orange to-prime-terracotta py-20 text-white lg:py-28">
           <div
             aria-hidden="true"
-            className="absolute -right-24 -top-24 h-72 w-72 rounded-full border-[26px] border-white/10"
+            className="absolute -start-24 -top-24 h-72 w-72 rounded-full border-[26px] border-white/10"
           />
           <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
             <Reveal>
-              <Eyebrow light>How we work</Eyebrow>
-              <SectionTitle light>من الفكرة إلى التشغيل</SectionTitle>
+              <Eyebrow light>{t("about.steps.eyebrow")}</Eyebrow>
+              <SectionTitle light>{t("about.steps.title")}</SectionTitle>
               <p className="max-w-xl text-sm leading-[2.1] text-white/90 md:text-base">
-                سبع مراحل متكاملة نرافقك فيها خطوة بخطوة، من التقييم الأولي حتى
-                الافتتاح والمتابعة.
+                {t("about.steps.text")}
               </p>
             </Reveal>
 
@@ -529,8 +470,8 @@ export default function AboutUs() {
         <div className="mt-24">
           <div className="mx-auto max-w-7xl px-6 lg:px-10">
             <Reveal>
-              <Eyebrow>Our partners</Eyebrow>
-              <SectionTitle>شركاء النجاح</SectionTitle>
+              <Eyebrow>{t("about.partners.eyebrow")}</Eyebrow>
+              <SectionTitle>{t("about.partners.title")}</SectionTitle>
             </Reveal>
           </div>
 
@@ -562,34 +503,35 @@ export default function AboutUs() {
           </span>
           <div
             aria-hidden="true"
-            className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-prime-terracotta/20 blur-3xl"
+            className="absolute -start-24 -top-24 h-72 w-72 rounded-full bg-prime-terracotta/20 blur-3xl"
           />
 
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 lg:grid-cols-[1.2fr_1fr] lg:gap-16 lg:px-10 lg:py-28">
             <div>
               <Reveal>
-                <Eyebrow light>Why Prime</Eyebrow>
-                <SectionTitle light>لماذا تختارنا؟</SectionTitle>
+                <Eyebrow light>{t("about.why.eyebrow")}</Eyebrow>
+                <SectionTitle light>{t("about.why.title")}</SectionTitle>
               </Reveal>
               <Reveal delay={150}>
                 <p className="max-w-2xl text-base leading-[2.2] text-white/90 md:text-lg">
-                  لأن <span className="font-latin">PRIME</span> لا تقدم استشارات
-                  نظرية، بل حلولاً عملية مبنية على خبرة حقيقية وفهم عميق لقطاع
-                  المطاعم والضيافة. نعمل معكم كشريك استراتيجي، ندرس مشروعكم،
-                  نحدد فرص التطوير، ونبني منظومة أكثر كفاءة وربحية واستدامة من
-                  الفكرة والتأسيس إلى التشغيل والتوسع.
+                  <Trans
+                    i18nKey="about.why.text"
+                    components={{ brand: <span className="font-latin" /> }}
+                  />
                 </p>
               </Reveal>
               <Reveal delay={300}>
                 <div className="mt-8">
-                  <PrimaryButton to="/contact">تواصل معنا</PrimaryButton>
+                  <PrimaryButton to="/contact">
+                    {t("nav.contact")}
+                  </PrimaryButton>
                 </div>
               </Reveal>
             </div>
 
             <div className="flex flex-col gap-4">
               {whyPoints.map((p, i) => (
-                <Reveal key={p} direction="left" delay={150 + i * 120}>
+                <Reveal key={p} direction="end" delay={150 + i * 120}>
                   <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition-colors hover:border-prime-terracotta/60 hover:bg-white/10">
                     <span className="font-latin flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-prime-terracotta text-base font-bold text-white">
                       0{i + 1}
@@ -607,23 +549,22 @@ export default function AboutUs() {
         {/* ============ دعوة للتواصل ============ */}
         <div className="mx-auto max-w-6xl px-6 py-20 lg:px-10 lg:py-28">
           <Reveal direction="scale">
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-prime-orange to-prime-terracotta px-8 py-12 text-center text-white shadow-xl md:px-16 md:py-16">
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-l ltr:bg-gradient-to-r from-prime-orange to-prime-terracotta px-8 py-12 text-center text-white shadow-xl md:px-16 md:py-16">
               <div
                 aria-hidden="true"
-                className="absolute -left-16 -top-16 h-56 w-56 rounded-full border-[22px] border-white/10"
+                className="absolute -end-16 -top-16 h-56 w-56 rounded-full border-[22px] border-white/10"
               />
               <h2 className="relative text-2xl font-extrabold leading-[1.6] md:text-4xl">
-                جاهز تبني مشروعًا أكثر كفاءة وربحية؟
+                {t("about.cta.title")}
               </h2>
               <p className="relative mx-auto mt-4 max-w-xl text-sm leading-[2.1] text-white/90 md:text-base">
-                احكيلنا عن فكرتك أو مشروعك القائم، وفريقنا هيرد عليك بخطوة
-                واضحة.
+                {t("about.cta.text")}
               </p>
               <Link
                 to="/contact"
                 className="relative mt-8 inline-block bg-prime-cream px-10 py-3.5 text-base font-bold text-prime-orange shadow-lg transition-all hover:bg-white"
               >
-                تواصل معنا
+                {t("nav.contact")}
               </Link>
             </div>
           </Reveal>

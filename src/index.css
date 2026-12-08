@@ -5,10 +5,10 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    direction: rtl;
-  }
   body {
     @apply bg-prime-cream text-prime-dark font-arabic;
+  }
+  html[dir="ltr"] body {
+    @apply font-latin;
   }
 }

@@ -7,11 +7,15 @@ import ContactUs from "./pages/ContactUs";
 import Services from "./pages/Services";
 import Splash from "./pages/Splash";
 import Packages from "./pages/Packages";
+import WhatsAppButton from "./components/WhatsAppButton/WhatsAppButton";
+import { useState } from "react";
 
 function App() {
+  const [showSplash, setShowSplash] = useState(true);
+
   return (
     <>
-      <Splash />
+      <Splash onFinish={() => setShowSplash(false)} />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<AboutUs />} />
@@ -19,6 +23,7 @@ function App() {
         <Route path="/services" element={<Services />} />
         <Route path="/packages" element={<Packages />} />
       </Routes>
+      {!showSplash && <WhatsAppButton />}
     </>
   );
 }

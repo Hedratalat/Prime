@@ -1,11 +1,5 @@
 import { useEffect, useState } from "react";
 
-/* ------------------------------------------------------------------
-   Splash: تظهر مرة واحدة بس في الجلسة (أول زيارة)، لوجو الطاقية بيترسم
-   بخط متصل في أقل من ثانية، وبعدها تتفتح بنعومة. مفيش انتظار لتحميل حاجة.
-   بتتخطى نفسها لو المستخدم مفعّل "تقليل الحركة".
-   مكانها: components/Splash/Splash.jsx
-------------------------------------------------------------------- */
 const KEY = "prime-splash-seen";
 
 function shouldShow() {
@@ -18,19 +12,25 @@ function shouldShow() {
   }
 }
 
-export default function Splash() {
+export default function Splash({ onFinish }) {
   const [visible, setVisible] = useState(shouldShow);
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    if (!visible) return;
+    if (!visible) {
+      onFinish?.();
+      return;
+    }
     try {
       sessionStorage.setItem(KEY, "1");
     } catch {
       /* ignore */
     }
     const t1 = setTimeout(() => setLeaving(true), 1300);
-    const t2 = setTimeout(() => setVisible(false), 1700);
+    const t2 = setTimeout(() => {
+      setVisible(false);
+      onFinish?.();
+    }, 1700);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);

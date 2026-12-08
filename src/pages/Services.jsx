@@ -1,57 +1,72 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Navbar from "../components/Navbar/Navbar";
-import { categories } from "../data/servicesData";
+
+/* ترتيب الخدمات التسعة زي ملف العميل. الكلام في ar.json و en.json */
+const SERVICE_IDS = [
+  "assess",
+  "idea",
+  "menu",
+  "kitchen",
+  "ops",
+  "team",
+  "marketing",
+  "launch",
+  "maintenance",
+];
+
+/* حط صورتك في public/images/services-hero.jpg
+   لحد ما تحطها هتظهر الصورة الاحتياطية */
+const HERO_IMAGE = "/images/services-hero.jpg";
+const HERO_FALLBACK =
+  "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80";
 
 const THEMES = {
   assess: {
     card: "bg-prime-dark text-white",
-    sub: "text-white/75",
-    num: "text-white/[0.06]",
+    sub: "text-white",
     icon: "bg-prime-terracotta text-white",
-    dot: "bg-prime-dark",
   },
   idea: {
     card: "bg-prime-terracotta text-white",
-    sub: "text-white/90",
-    num: "text-white/10",
+    sub: "text-white",
     icon: "bg-white/20 text-white",
-    dot: "bg-prime-terracotta",
   },
   menu: {
     card: "bg-prime-orange text-white",
-    sub: "text-white/90",
-    num: "text-white/10",
+    sub: "text-white",
     icon: "bg-white/20 text-white",
-    dot: "bg-prime-orange",
   },
   kitchen: {
     card: "bg-gradient-to-br from-prime-terracotta to-prime-rust text-white",
-    sub: "text-white/90",
-    num: "text-white/10",
+    sub: "text-white",
     icon: "bg-white/20 text-white",
-    dot: "bg-gradient-to-br from-prime-terracotta to-prime-rust",
   },
   ops: {
     card: "bg-prime-rust text-white",
-    sub: "text-white/90",
-    num: "text-white/10",
+    sub: "text-white",
     icon: "bg-white/20 text-white",
-    dot: "bg-prime-rust",
   },
   team: {
     card: "bg-gradient-to-br from-prime-rust to-prime-dark text-white",
-    sub: "text-white/85",
-    num: "text-white/[0.07]",
+    sub: "text-white",
     icon: "bg-white/20 text-white",
-    dot: "bg-gradient-to-br from-prime-rust to-prime-dark",
+  },
+  marketing: {
+    card: "bg-prime-dark text-white",
+    sub: "text-white",
+    icon: "bg-prime-terracotta text-white",
   },
   launch: {
     card: "bg-gradient-to-br from-prime-terracotta to-prime-orange text-white",
-    sub: "text-white/90",
-    num: "text-white/10",
+    sub: "text-white",
     icon: "bg-white/20 text-white",
-    dot: "bg-gradient-to-br from-prime-terracotta to-prime-orange",
+  },
+  maintenance: {
+    card: "bg-prime-rust text-white",
+    sub: "text-white",
+    icon: "bg-white/20 text-white",
   },
 };
 
@@ -103,6 +118,16 @@ const ICONS = {
       <path d="M16 14.2c2.9.2 5 2.4 5 5.3" />
     </>
   ),
+  marketing: (
+    <>
+      <path d="M3 10v4h4l10 5V5L7 10H3z" />
+      <path d="M7 14l1.5 6H11l-1-5" />
+      <path d="M20 9a4 4 0 0 1 0 6" />
+    </>
+  ),
+  maintenance: (
+    <path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L3 18l3 3 6.5-6.5a4 4 0 0 0 5.2-5.2l-2.6 2.6-3-3 2.6-2.6z" />
+  ),
   launch: (
     <>
       <path d="M5 21V4" />
@@ -126,10 +151,8 @@ function Icon({ name, className = "h-5 w-5" }) {
   );
 }
 
-const pad = (n) => String(n).padStart(2, "0");
-
 /* ------------------------------------------------------------------
-   Reveal / Counter / عناصر مشتركة (نفس اللي في About و Contact)
+   Reveal / عناصر مشتركة (نفس اللي في About و Contact)
 ------------------------------------------------------------------- */
 function Reveal({ children, delay = 0, direction = "up", className = "" }) {
   const ref = useRef(null);
@@ -160,8 +183,7 @@ function Reveal({ children, delay = 0, direction = "up", className = "" }) {
 
   const hidden = {
     up: "translate-y-10",
-    right: "translate-x-10",
-    left: "-translate-x-10",
+    end: "rtl:-translate-x-10 ltr:translate-x-10",
     scale: "scale-95",
   }[direction];
 
@@ -171,7 +193,7 @@ function Reveal({ children, delay = 0, direction = "up", className = "" }) {
       style={{ transitionDelay: `${delay}ms` }}
       className={`transition-all duration-700 ease-out ${
         shown
-          ? "translate-x-0 translate-y-0 scale-100 opacity-100"
+          ? "translate-y-0 scale-100 opacity-100 rtl:translate-x-0 ltr:translate-x-0"
           : `opacity-0 ${hidden}`
       } ${className}`}
     >
@@ -183,7 +205,7 @@ function Reveal({ children, delay = 0, direction = "up", className = "" }) {
 function SectionTitle({ children }) {
   return (
     <div className="mb-6">
-      <h2 className="font-arabic text-2xl font-extrabold text-prime-dark md:text-4xl">
+      <h2 className="font-arabic text-2xl font-extrabold text-prime-dark ltr:font-latin md:text-4xl">
         {children}
       </h2>
       <span className="mt-3 block h-1 w-14 bg-prime-terracotta" />
@@ -204,7 +226,7 @@ function Eyebrow({ children, light = false }) {
   );
 }
 
-function Btn({ to, href, variant = "primary", children }) {
+function Btn({ to, href, onClick, variant = "primary", children }) {
   const styles = {
     primary:
       "bg-prime-terracotta text-white shadow-md hover:bg-prime-rust hover:shadow-lg px-8 py-3.5",
@@ -217,38 +239,36 @@ function Btn({ to, href, variant = "primary", children }) {
       {children}
     </Link>
   ) : (
-    <a href={href} className={cls}>
+    <a href={href} onClick={onClick} className={cls}>
       {children}
     </a>
   );
 }
 
 /* ------------------------------------------------------------------
-   الصفحة: أقسام خدمات برايم السبعة (النص من ملف الـ Word)
-   النصوص في src/data/servicesData.js داخل categories (about)
+   الصفحة: خدمات برايم التسعة
 ------------------------------------------------------------------- */
 export default function Services() {
-  const goTo = (id) =>
-    document
-      .getElementById(`sec-${id}`)
-      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const { t } = useTranslation();
+
+  const scrollToSections = (e) => {
+    e.preventDefault();
+    document.getElementById("sections")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <>
       <Navbar />
-      <section
-        dir="rtl"
-        className="overflow-hidden bg-prime-cream pt-[72px] font-arabic text-prime-dark"
-      >
+      <section className="overflow-hidden bg-prime-cream pt-[72px] font-arabic text-prime-dark ltr:font-latin">
         {/* ============ الهيرو ============ */}
         <div className="relative isolate overflow-hidden bg-prime-dark pb-28 pt-14 lg:pb-36 lg:pt-20">
           <div
             aria-hidden="true"
-            className="absolute -left-24 -top-24 -z-10 h-80 w-80 rounded-full bg-prime-terracotta/30 blur-3xl"
+            className="absolute -end-24 -top-24 -z-10 h-80 w-80 rounded-full bg-prime-terracotta/30 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="absolute -bottom-32 right-0 -z-10 h-96 w-96 rounded-full bg-prime-orange/20 blur-3xl"
+            className="absolute -bottom-32 start-0 -z-10 h-96 w-96 rounded-full bg-prime-orange/20 blur-3xl"
           />
           <div
             aria-hidden="true"
@@ -263,60 +283,49 @@ export default function Services() {
           <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1.15fr_1fr] lg:px-10">
             <div>
               <Reveal>
-                <Eyebrow light>Our services</Eyebrow>
+                <Eyebrow light>{t("services.hero.eyebrow")}</Eyebrow>
               </Reveal>
               <Reveal delay={120}>
-                <h1 className="max-w-2xl text-3xl font-extrabold leading-[1.5] text-white md:text-5xl md:leading-[1.45]">
-                  سبعة أقسام تغطي
+                <h2 className="max-w-2xl text-3xl font-extrabold leading-[1.5] text-white md:text-5xl md:leading-[1.45]">
+                  {t("services.hero.title")}
                   <span className="block text-prime-terracotta">
-                    رحلة مطعمك كاملة
+                    {t("services.hero.highlight")}
                   </span>
-                </h1>
+                </h2>
               </Reveal>
               <Reveal delay={240}>
                 <p className="mt-5 max-w-xl text-base leading-[2.1] text-white/80 md:text-lg">
-                  من تقييم الوضع وبناء الفكرة، إلى تجهيز المطبخ وتشغيل الفريق،
-                  وحتى الافتتاح والمتابعة. نعمل معك في كل مرحلة.
+                  {t("services.hero.text")}
                 </p>
               </Reveal>
               <Reveal delay={360}>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <Btn href="#sections">استعرض الأقسام</Btn>
-                  <Btn to="/packages" variant="ghost">
-                    شاهد المسارات
+                  <Btn href="#sections" onClick={scrollToSections}>
+                    {t("services.hero.button")}
                   </Btn>
                 </div>
               </Reveal>
             </div>
 
-            {/* خريطة الأقسام */}
-            <Reveal direction="left" delay={200} className="relative">
-              <div className="absolute -bottom-8 -left-8 h-48 w-48 rounded-full border-[20px] border-white/10" />
-              <div className="relative rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm md:p-6">
-                <p className="font-latin mb-3 px-3 text-xs font-semibold uppercase tracking-[0.3em] text-prime-orange">
-                  Service map
-                </p>
-                <ul>
-                  {categories.map((c, i) => (
-                    <li key={c.id}>
-                      <button
-                        type="button"
-                        onClick={() => goTo(c.id)}
-                        className="flex w-full items-center gap-4 rounded-xl px-3 py-2.5 text-right transition-colors hover:bg-white/10"
-                      >
-                        <span
-                          className={`font-latin flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ring-2 ring-white/20 text-white ${THEMES[c.id].dot}`}
-                        >
-                          {pad(i + 1)}
-                        </span>
-                        <span className="flex-1 text-sm font-bold text-white md:text-base">
-                          {c.title}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            {/* صورة الواجهة */}
+            <Reveal
+              direction="end"
+              delay={200}
+              className="relative mx-auto w-full max-w-sm lg:max-w-md"
+            >
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 translate-y-4 rounded-3xl border-2 border-prime-terracotta rtl:-translate-x-4 ltr:translate-x-4"
+              />
+              <img
+                src={HERO_IMAGE}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = HERO_FALLBACK;
+                }}
+                alt={t("services.hero.imageAlt")}
+                className="relative h-72 w-full rounded-3xl bg-prime-sand object-cover shadow-2xl md:h-[26rem]"
+              />
             </Reveal>
           </div>
 
@@ -324,7 +333,7 @@ export default function Services() {
             aria-hidden="true"
             viewBox="0 0 1440 80"
             preserveAspectRatio="none"
-            className="absolute bottom-0 left-0 h-12 w-full text-prime-cream lg:h-20"
+            className="absolute bottom-0 left-0 h-12 w-full text-prime-cream ltr:-scale-x-100 lg:h-20"
           >
             <path
               fill="currentColor"
@@ -339,42 +348,30 @@ export default function Services() {
           className="mx-auto max-w-7xl scroll-mt-24 px-6 pt-8 lg:px-10"
         >
           <Reveal>
-            <Eyebrow>What we do</Eyebrow>
-            <SectionTitle>أقسام خدماتنا</SectionTitle>
+            <Eyebrow>{t("services.list.eyebrow")}</Eyebrow>
+            <SectionTitle>{t("services.list.title")}</SectionTitle>
           </Reveal>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {categories.map((c, i) => {
-              const t = THEMES[c.id];
-              const last = i === categories.length - 1;
+          <div className="mt-8 grid gap-6 md:auto-rows-fr md:grid-cols-2 lg:grid-cols-3">
+            {SERVICE_IDS.map((id, i) => {
+              const theme = THEMES[id];
               return (
-                <Reveal
-                  key={c.id}
-                  delay={(i % 3) * 100}
-                  className={`h-full ${last ? "md:col-span-2 lg:col-span-3" : ""}`}
-                >
+                <Reveal key={id} delay={(i % 3) * 100} className="h-full">
                   <article
-                    id={`sec-${c.id}`}
-                    className={`group relative flex h-full scroll-mt-28 flex-col overflow-hidden rounded-3xl p-7 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl md:p-9 ${t.card}`}
+                    className={`group relative flex h-full flex-col overflow-hidden rounded-3xl p-7 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl md:p-9 ${theme.card}`}
                   >
                     <span
-                      aria-hidden="true"
-                      className={`font-latin pointer-events-none absolute -bottom-8 -left-2 select-none text-[9rem] font-extrabold leading-none ${t.num}`}
+                      className={`relative flex h-14 w-14 items-center justify-center rounded-full ${theme.icon}`}
                     >
-                      {pad(i + 1)}
-                    </span>
-                    <span
-                      className={`relative flex h-14 w-14 items-center justify-center rounded-full ${t.icon}`}
-                    >
-                      <Icon name={c.id} className="h-7 w-7" />
+                      <Icon name={id} className="h-7 w-7" />
                     </span>
                     <h3 className="relative mt-6 text-xl font-extrabold md:text-2xl">
-                      {c.title}
+                      {t(`services.items.${id}.title`)}
                     </h3>
                     <p
-                      className={`relative mt-4 text-sm leading-[2.1] md:text-base ${t.sub} ${last ? "max-w-3xl" : ""}`}
+                      className={`relative mt-4 text-sm leading-[2.1] md:text-base ${theme.sub}`}
                     >
-                      {c.about}
+                      {t(`services.items.${id}.text`)}
                     </p>
                   </article>
                 </Reveal>
@@ -389,24 +386,20 @@ export default function Services() {
             <div className="relative overflow-hidden rounded-3xl bg-prime-dark px-8 py-12 text-center text-white shadow-xl md:px-16 md:py-16">
               <div
                 aria-hidden="true"
-                className="absolute -left-16 -top-16 h-56 w-56 rounded-full border-[22px] border-white/10"
+                className="absolute -end-16 -top-16 h-56 w-56 rounded-full border-[22px] border-white/10"
               />
               <div
                 aria-hidden="true"
-                className="absolute -bottom-20 -right-10 h-60 w-60 rounded-full bg-prime-terracotta/30 blur-3xl"
+                className="absolute -bottom-20 -start-10 h-60 w-60 rounded-full bg-prime-terracotta/30 blur-3xl"
               />
               <h2 className="relative text-2xl font-extrabold leading-[1.6] md:text-4xl">
-                لست متأكدًا من أين تبدأ؟
+                {t("services.cta.title")}
               </h2>
               <p className="relative mx-auto mt-4 max-w-xl text-sm leading-[2.1] text-white/85 md:text-base">
-                اختر مسارًا جاهزًا يجمع لك الخدمات المناسبة لمرحلة مشروعك، أو
-                أخبرنا عن مشروعك ونرشّح لك الأنسب.
+                {t("services.cta.text")}
               </p>
               <div className="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Btn to="/packages">شاهد المسارات</Btn>
-                <Btn to="/contact" variant="ghost">
-                  تواصل معنا
-                </Btn>
+                <Btn to="/contact">{t("services.cta.button")}</Btn>
               </div>
             </div>
           </Reveal>

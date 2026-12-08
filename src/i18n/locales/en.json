@@ -1,0 +1,605 @@
+{
+  "nav": {
+    "about": "About Us",
+    "services": "Services",
+    "packages": "Packages",
+    "partners": "Success Partners",
+    "contact": "Contact Us",
+    "menu": "Menu"
+  },
+  "about": {
+    "hero": {
+      "eyebrow": "About Prime",
+      "title": "We turn ambitious hospitality ideas into",
+      "highlight": "sustainable, profitable businesses",
+      "text": "The operating engine and consulting arm for food and beverage entrepreneurs, backed by more than 20 years of experience.",
+      "services": "Explore our services",
+      "imageAlt": "Restaurant dining room",
+      "badgeLine1": "Years of experience",
+      "badgeLine2": "in food & beverage"
+    },
+    "stats": {
+      "experience": {
+        "label": "Years of experience in food & beverage"
+      },
+      "services": {
+        "label": "Specialized operational services"
+      },
+      "partners": {
+        "label": "Success partners in operations and marketing"
+      },
+      "city": {
+        "value": "Jeddah",
+        "label": "Our headquarters, with Riyadh coming soon"
+      }
+    },
+    "who": {
+      "eyebrow": "Our story",
+      "title": "Who Are We?",
+      "text": "We are the operating engine and consulting arm for food and beverage entrepreneurs: a firm specialized in engineering projects and turning hospitality concepts from “ambitious ideas” into “sustainable, profitable businesses”. We go beyond management and design the systems that secure operational excellence and growth in a market where only the strong survive, with a professional team and more than 20 years of experience in food and beverage."
+    },
+    "vm": {
+      "eyebrow": "Where we are heading",
+      "title": "Vision & Mission",
+      "vision": {
+        "label": "01 — Our Vision",
+        "title": "Vision",
+        "text": "To be the leading architect of modern hospitality in the region, by setting world-class operating standards that put our partners at the forefront of the investment scene, and by leading the shift from traditional management to smart, data-driven management."
+      },
+      "mission": {
+        "label": "02 — Our Mission",
+        "title": "Mission",
+        "text": "To create a competitive edge for our partners with solutions that start with concept creation and market entry and reach peak operational efficiency. Our commitment is to turn “operational complexity” into “seamless processes” that sustain operations and customer service."
+      }
+    },
+    "goals": {
+      "eyebrow": "What we aim for",
+      "title": "Our Goals",
+      "items": [
+        {
+          "title": "Engineering Efficiency",
+          "text": "Building a system that is sophisticated in design and simple to run, to ensure operational efficiency."
+        },
+        {
+          "title": "Leading Innovation",
+          "text": "Staying ahead of market shifts with flexible business models that adapt to future consumer behavior."
+        },
+        {
+          "title": "Customer Service",
+          "text": "Achieving excellence in customer service through an exceptional experience that exceeds expectations."
+        },
+        {
+          "title": "Yield Management",
+          "text": "Controlling supply chains and operating costs to achieve the highest possible profit margin."
+        }
+      ]
+    },
+    "steps": {
+      "eyebrow": "How we work",
+      "title": "From Idea to Operation",
+      "text": "Seven integrated stages where we guide you step by step, from the initial assessment to opening and follow-up.",
+      "items": [
+        "Assessment & analysis",
+        "Concept & identity development",
+        "Menu & product development",
+        "Kitchen design & fit-out",
+        "Building operating systems",
+        "Team onboarding & training",
+        "Opening management & follow-up"
+      ]
+    },
+    "partners": {
+      "eyebrow": "Our partners",
+      "title": "Success Partners",
+      "items": [
+        "SILW Coffee & More",
+        "Um Rawash",
+        "Biso",
+        "Zenza Cafe",
+        "Smoke Factory",
+        "Saleeg Zaman",
+        "Asmak Tarwa",
+        "Sultan Al Samak",
+        "3S Roastery & Cafe",
+        "MA Cafe",
+        "Kavino Cafe",
+        "Agave Restaurant"
+      ]
+    },
+    "why": {
+      "eyebrow": "Why Prime",
+      "title": "Why Choose Us?",
+      "text": "Because <brand>PRIME</brand> does not offer theoretical advice, but practical solutions built on real experience and a deep understanding of the restaurant and hospitality sector. We work with you as a strategic partner: we study your project, identify opportunities to improve, and build a more efficient, profitable and sustainable system, from idea and setup to operation and expansion.",
+      "points": [
+        "Real experience spanning more than 20 years",
+        "Deep understanding of restaurants and hospitality",
+        "A strategic partner from idea to expansion"
+      ]
+    },
+    "cta": {
+      "title": "Ready to build a more efficient and profitable business?",
+      "text": "Tell us about your idea or existing business, and our team will get back to you with a clear next step."
+    }
+  },
+  "contact": {
+    "hero": {
+      "eyebrow": "Get in touch",
+      "title": "Let’s turn your idea into",
+      "highlight": "a successful business",
+      "text": "Tell us about your project or question, and the Prime team will contact you as soon as possible."
+    },
+    "info": {
+      "call": "Call us",
+      "whatsapp": "WhatsApp",
+      "whatsappValue": "Chat with us on WhatsApp",
+      "email": "Email",
+      "address": "Address",
+      "addressValue": "Jeddah, Saudi Arabia",
+      "follow": "Follow us"
+    },
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "Enter your name",
+      "phone": "Mobile number",
+      "email": "Email (optional)",
+      "project": "Project / business name",
+      "projectPlaceholder": "e.g. café, restaurant...",
+      "service": "Service needed",
+      "choose": "Choose a service",
+      "other": "Other / not sure",
+      "message": "Your message",
+      "messagePlaceholder": "Tell us about your project and what you need...",
+      "submit": "Send message",
+      "sending": "Sending...",
+      "success": "We received your message, thank you! We will be in touch soon.",
+      "error": "Something went wrong while sending. Please try again or call us on the number on this page."
+    }
+  },
+  "services": {
+    "hero": {
+      "eyebrow": "OUR SERVICES",
+      "title": "Comprehensive Solutions",
+      "highlight": "for Every Stage of Your Business Journey",
+      "text": "We combine consulting expertise with hands-on operational experience in the restaurant and hospitality industry to help you establish your business, enhance performance, improve operational efficiency, and unlock growth opportunities.",
+      "button": "Explore Our Services",
+      "imageAlt": "Restaurant and hospitality consulting and operations expertise"
+    },
+    "list": {
+      "eyebrow": "What we do",
+      "title": "Our Service Areas"
+    },
+    "items": {
+      "assess": {
+        "title": "Business Assessment & Analysis",
+        "text": "We assess your business performance, investment feasibility, market conditions, and competition to identify growth opportunities, address operational challenges, and support informed business decisions."
+      },
+      "idea": {
+        "title": "Concept & Brand Development",
+        "text": "We develop distinctive business concepts, from initial ideation and market positioning to brand identity, ensuring alignment with your target audience and creating a competitive advantage."
+      },
+      "menu": {
+        "title": "Menu Engineering & Product Development",
+        "text": "We develop products and recipes while optimizing menus through cost, sales, and pricing analysis to improve menu profitability and enhance the guest experience."
+      },
+      "kitchen": {
+        "title": "Kitchen Design & Equipment Planning",
+        "text": "We design efficient kitchen layouts and workflows, identifying the right equipment and operational requirements to maximize productivity and minimize unnecessary costs."
+      },
+      "ops": {
+        "title": "Operational Systems Development",
+        "text": "We establish comprehensive operational systems, including standard operating procedures (SOPs), quality standards, cost control, inventory management, and waste reduction."
+      },
+      "team": {
+        "title": "Team Recruitment & Training",
+        "text": "We support talent selection, organizational structure development, and operational and managerial training to build a team aligned with your business objectives and service standards."
+      },
+      "marketing": {
+        "title": "Marketing",
+        "text": "We develop tailored marketing strategies based on your competitive positioning and target audience to strengthen brand presence, attract customers, and support sales growth."
+      },
+      "launch": {
+        "title": "Business Setup & Operational Follow-up",
+        "text": "We support your business from planning and preparation through launch, overseeing implementation and monitoring operational performance to enhance readiness and long-term stability."
+      },
+      "maintenance": {
+        "title": "Maintenance",
+        "text": "We support operational continuity through preventive and scheduled maintenance planning for equipment and facilities, helping minimize breakdowns and reduce operational downtime."
+      }
+    },
+    "cta": {
+      "title": "Expert Support for Your Next Business Move",
+      "text": "Whether you are launching a new concept or optimizing an existing business, we work alongside you as your strategic partner.",
+      "button": "Talk to PRIME Experts"
+    }
+  },
+  "packages": {
+    "hero": {
+      "eyebrow": "Our packages",
+      "title": "Ready-made paths",
+      "highlight": "for every stage of your business",
+      "text": "{{total}} paths that bundle the right services with a set duration and visits. Choose the one that fits your stage, from a quick setup to a professional launch.",
+      "button": "Browse the paths",
+      "services": "Our services"
+    },
+    "list": {
+      "eyebrow": "Ready-made packages",
+      "title": "Our Paths",
+      "text": "Each path combines several services within a set duration. Select one to see what it includes and whether it fits your stage."
+    },
+    "stats": {
+      "paths": "Ready-made paths for your business stage",
+      "days": "Days to deliver, depending on the path",
+      "items": "Deliverables in the most complete path",
+      "free": "Free",
+      "consult": "Consultation when you sign a path contract"
+    },
+    "labels": {
+      "duration": "Duration",
+      "visits": "Site visits",
+      "count": "Deliverables",
+      "includes": "What this path includes",
+      "showAll": "Show all items",
+      "hide": "Hide items",
+      "request": "Request this path",
+      "interested": "Interested in this path? Contact us to arrange your initial visit."
+    },
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "cta": {
+      "title": "Not sure which path is right for you?",
+      "text": "Tell us about your business and we will recommend the best fit. Sign a path contract and get a free two-hour consultation."
+    },
+    "items": {
+      "build": {
+        "name": "Setup & Operations Path",
+        "short": "Setup & Operations",
+        "forWhoLabel": "Who is this path for?",
+        "forWho": "Designed for restaurant and café owners in the early stages of establishing their business who seek a solid operational foundation, from identifying their target audience and selecting the right location to menu development, product pricing, and equipment and supplier selection.",
+        "duration": "10 days",
+        "visits": "5 visits, 2–3 hours each",
+        "features": [
+          {
+            "title": "Comprehensive Operational Planning",
+            "note": "A clearly defined operating system."
+          },
+          {
+            "title": "Professional Menu Design",
+            "note": "Photographer and graphic designer (additional charges may apply)."
+          },
+          {
+            "title": "Target Audience Analysis",
+            "note": "Using search engines and Google tools."
+          },
+          {
+            "title": "Site Selection (Consultation)",
+            "note": "Advice on the advantages and disadvantages of the location."
+          },
+          {
+            "title": "Product Pricing",
+            "note": "Review of actual product costs."
+          },
+          {
+            "title": "10 Professionally Developed Dishes",
+            "note": "A recipe book covering 10 menu items."
+          },
+          {
+            "title": "Recipe Documentation Booklet",
+            "note": "A recipe book covering 10 menu items."
+          },
+          {
+            "title": "Equipment and Supplier Selection Support",
+            "note": "Guidance on choosing reliable, quality brands."
+          },
+          {
+            "title": "Product Costing Sheet Preparation",
+            "note": "Included in the recipe book."
+          }
+        ]
+      },
+      "setup": {
+        "name": "Structured Setup Path",
+        "short": "Structured Setup",
+        "forWhoLabel": "Who is this path for?",
+        "forWho": "Designed for restaurant and café owners who have defined their business concept and are preparing to open, and need kitchen layout planning, menu item development and costing, standard operating procedures, and team training.",
+        "duration": "15 days",
+        "visits": "4 visits, 2–3 hours each",
+        "features": [
+          {
+            "title": "Menu Design & Menu Engineering",
+            "note": "Photographer and graphic designer (additional charges may apply)."
+          },
+          {
+            "title": "Kitchen Layout Design",
+            "note": "An illustrative layout showing equipment and table placement; not an engineering drawing."
+          },
+          {
+            "title": "Equipment & Supplier Selection",
+            "note": "Guidance on selecting reputable, reliable brands."
+          },
+          {
+            "title": "Team Training",
+            "note": "Training in service procedures and preventive measures. Specialist training, such as kitchen or barista training, incurs additional charges."
+          },
+          {
+            "title": "Standard Operating Procedures (SOPs)",
+            "note": "An operations manual and job descriptions for each role."
+          },
+          {
+            "title": "Professional Opening Plan",
+            "note": "A clear timeline for the opening stages, from soft opening to official launch."
+          },
+          {
+            "title": "Development of 10 Professional Dishes",
+            "note": "A recipe book covering 15 menu items."
+          },
+          {
+            "title": "Recipe Documentation",
+            "note": "A recipe book covering 15 menu items."
+          },
+          {
+            "title": "Product Costing Sheet Preparation",
+            "note": "A recipe book covering 15 menu items."
+          }
+        ]
+      },
+      "recovery": {
+        "name": "Operational Recovery Path",
+        "short": "Operational Recovery",
+        "forWhoLabel": "Ideal for:",
+        "forWho": "Restaurant and café owners facing declining sales, reduced profitability, rising costs, or excessive waste, and seeking to improve operational performance.",
+        "duration": "25 days",
+        "visits": "15 on-site visits",
+        "features": [
+          {
+            "title": "Comprehensive Business Audit",
+            "note": "Conduct an assessment using structured evaluation forms."
+          },
+          {
+            "title": "Daily & Monthly Sales Analysis",
+            "note": "Review point-of-sale (POS) system reports."
+          },
+          {
+            "title": "Cost Review (Rent, Materials, Payroll & Operations)",
+            "note": "Review the profit and loss (P&L) statement."
+          },
+          {
+            "title": "Menu Analysis (Menu Engineering)",
+            "note": "Apply menu engineering principles."
+          },
+          {
+            "title": "Team & Operational Performance Assessment",
+            "note": "Assess performance using established evaluation forms."
+          },
+          {
+            "title": "Identification of Losses & Waste",
+            "note": "Identify sources of loss and waste through comprehensive analysis of available data."
+          },
+          {
+            "title": "Menu Restructuring (Menu Optimization)",
+            "note": "Modify or remove selected menu items, or introduce new ones."
+          },
+          {
+            "title": "Cost & Waste Control (Cost Control System)",
+            "note": "Review stocktakes, accounting waste reports, and cost of goods sold (COGS) reports."
+          },
+          {
+            "title": "Kitchen Operations Improvement (Kitchen Optimization)",
+            "note": "Assess order preparation times, production workflow, and equipment production capacity."
+          },
+          {
+            "title": "Recipe Documentation & Standardization",
+            "note": "Prepare a recipe book."
+          },
+          {
+            "title": "Improved Production Speed & Error Reduction",
+            "note": "Review, refine, and improve execution procedures."
+          },
+          {
+            "title": "Team Restructuring & Operations Management",
+            "note": "Evaluate the existing team and add or replace team members as needed."
+          },
+          {
+            "title": "Development of Clear Standard Operating Procedures (SOPs)",
+            "note": "Prepare operational checklists and documentation to manage daily procedures."
+          },
+          {
+            "title": "Sales Growth Strategy",
+            "note": "Use menu engineering, promotional offers, and selected operational adjustments and ideas."
+          },
+          {
+            "title": "Time-Bound Recovery Roadmap",
+            "note": "Develop a corrective action plan with a clear timeline, defined steps, and responsibilities for each step."
+          }
+        ]
+      },
+      "complete": {
+        "name": "Integrated Solution Path",
+        "short": "Integrated Solution",
+        "forWhoLabel": "Ideal for:",
+        "forWho": "Investors and entrepreneurs with a restaurant or café concept who need an expert partner to develop their vision and prepare their business for opening.",
+        "duration": "25 days",
+        "visits": "Multiple on-site visits",
+        "features": [
+          {
+            "title": "Creation & Development of 10–15 Menu Items",
+            "note": "A recipe book for 15 original menu items aligned with the brand identity."
+          },
+          {
+            "title": "Launch Planning",
+            "note": "Structure the launch stages, from soft opening to official opening, within a clear timeline."
+          },
+          {
+            "title": "Staff Recruitment",
+            "note": "Publish a job advertisement and conduct interviews to select staff."
+          },
+          {
+            "title": "Equipment & Supplier Selection",
+            "note": "Provide guidance on reliable, quality brands."
+          },
+          {
+            "title": "Menu Creation",
+            "note": "Prepare the recipe book based on the client’s selections."
+          },
+          {
+            "title": "Menu Re-engineering",
+            "note": "Analyze sales by menu item and provide a report with the required recommendations."
+          },
+          {
+            "title": "Staff Training on the Menu",
+            "note": "Specialist training at PRIME’s expense."
+          },
+          {
+            "title": "Business Feasibility Study",
+            "note": "Technical and financial feasibility assessment."
+          },
+          {
+            "title": "Recipe Documentation",
+            "note": "Recipe book."
+          },
+          {
+            "title": "Product Costing File",
+            "note": "Included in the recipe book."
+          },
+          {
+            "title": "Recipe Book Preparation",
+            "note": "Recipe book."
+          },
+          {
+            "title": "Dish Development & Presentation",
+            "note": "Presentation and plating tailored to the brand identity."
+          },
+          {
+            "title": "Visual Identity Design",
+            "note": "Graphic designer."
+          },
+          {
+            "title": "Professional Kitchen Layout Design",
+            "note": "Illustrative layout of equipment and tables, not an engineering drawing."
+          },
+          {
+            "title": "Business Name Selection",
+            "note": "Propose 10 name options."
+          }
+        ]
+      },
+      "pro": {
+        "name": "Professional Launch Path",
+        "short": "Professional Launch",
+        "forWhoLabel": "Planning to open a new restaurant or expand your brand?",
+        "forWho": "This path provides comprehensive business setup and operational support, from feasibility studies to opening management and post-launch performance monitoring.",
+        "duration": "60 days",
+        "visits": "20 visits",
+        "features": [
+          {
+            "title": "Operational & Financial Feasibility Study",
+            "note": "Market-based financial study supported by search engines and Google tools."
+          },
+          {
+            "title": "Concept & Brand Development",
+            "note": "Develop the concept and brand, and propose suitable brand names."
+          },
+          {
+            "title": "Comprehensive Visual Identity Design",
+            "note": "Design the visual identity and select colors suited to the brand."
+          },
+          {
+            "title": "Menu Design & Menu Engineering",
+            "note": "Photography and graphic design (additional charges may apply), and selection of best-selling items in the market."
+          },
+          {
+            "title": "Professional Product Pricing",
+            "note": "Pricing based on actual costs and prevailing market prices."
+          },
+          {
+            "title": "Kitchen Layout Design",
+            "note": "Illustrative layout of equipment and worktables; not an engineering drawing."
+          },
+          {
+            "title": "Supplier Selection",
+            "note": "Set up accounts with trusted suppliers."
+          },
+          {
+            "title": "Team Training",
+            "note": "Training in hygiene, hospitality, problem-solving, service, management, and cost control."
+          },
+          {
+            "title": "Opening Plan",
+            "note": "Organize opening stages, from soft opening to official launch, within a clear timeline."
+          },
+          {
+            "title": "Pre- and Post-Opening Supervision",
+            "note": "Verify implementation of the operational system on which the team was trained."
+          },
+          {
+            "title": "Ongoing Operational Consulting",
+            "note": "One month after opening, as specified in the contract."
+          },
+          {
+            "title": "Recipe Documentation Manual",
+            "note": "Recipe book."
+          },
+          {
+            "title": "Product Costing File",
+            "note": "Recipe book."
+          },
+          {
+            "title": "Comprehensive Operational Plan",
+            "note": "Operational documents to manage daily operating procedures."
+          },
+          {
+            "title": "Recruitment & Staff Selection Support",
+            "note": "Assist through job advertisements and candidate interviews."
+          },
+          {
+            "title": "Competitive Analysis & Investment Opportunity Identification",
+            "note": "Using search engines and artificial intelligence."
+          },
+          {
+            "title": "Overall Business Concept Development",
+            "note": "Present three concept proposals for the client to choose from."
+          },
+          {
+            "title": "Brand Identity Development (Name, Logo & Visual Experience)",
+            "note": "Graphic designer."
+          },
+          {
+            "title": "Competitive Differentiation Options",
+            "note": "Develop options based on market analysis."
+          },
+          {
+            "title": "Specialized Procurement List (Equipment & Materials)",
+            "note": "Prepared in agreement with the client."
+          },
+          {
+            "title": "Efficient Kitchen Production Workflow Design",
+            "note": "Streamline production, avoid overlapping workflows, save time, and maintain safety."
+          },
+          {
+            "title": "Organizational Structure & Role Assignment",
+            "note": "Organizational structure and job descriptions for each role."
+          },
+          {
+            "title": "Workplace & Food Quality Policies",
+            "note": "Internal staff policies."
+          },
+          {
+            "title": "Professional Opening-Day Management",
+            "note": "Assign staff effectively and prepare an opening-day plan."
+          },
+          {
+            "title": "Sales & Cost Monitoring",
+            "note": "Through inventory checks and the point-of-sale system for the first month; thereafter under a separate contract."
+          },
+          {
+            "title": "Periodic Performance Reports",
+            "note": "For the first month; thereafter under a separate contract."
+          },
+          {
+            "title": "3D Design for Restaurants & Cafés",
+            "note": ""
+          }
+        ]
+      }
+    }
+  }
+}
