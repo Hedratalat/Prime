@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import Reveal from "../../Reveal/Reveal";
 import Photo from "../Photo";
 
-const ABOUT_IMAGE = "/public/05_About_PRIME.png";
+const ABOUT_IMAGE = "/05_About_PRIME.png";
 
 export default function HomeAbout() {
   const { t } = useTranslation();

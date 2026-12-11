@@ -17,13 +17,22 @@ import { db } from "../../firebase";
  */
 const STATIC_PARTNERS = [
   // { name: "SILW", category: "operation", logo: silw },
+  { name: "basiouny", category: "operation", logo: "/basiouny.png" },
+  { name: "رواش", category: "operation", logo: "/ام رورش.jpeg" },
+  { name: "roastery", category: "marketing", logo: "/cafe.jpeg" },
+
+  {
+    name: "سلطان السمك",
+    category: "marketing",
+    logo: "/سلطان السمك.png",
+  },
 ];
 
 const COLLECTION = "partners";
 
 const GROUPS = [
-  { id: "operation", logoCls: "h-20 md:h-24" },
-  { id: "marketing", logoCls: "h-16 md:h-20" },
+  { id: "operation", logoCls: "h-32 md:h-44" },
+  { id: "marketing", logoCls: "h-28 md:h-36" },
 ];
 
 /* 
@@ -76,14 +85,14 @@ function LogoCard({ partner, logoCls }) {
   return (
     <figure
       title={partner.name}
-      className="group flex items-center justify-center rounded-2xl bg-white/60 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl md:p-6"
+      className="flex items-center justify-center p-3 transition-transform duration-300 hover:-translate-y-1 md:p-4"
     >
       <img
         src={partner.logo}
         alt={partner.name}
         loading="lazy"
         draggable="false"
-        className={`w-full object-contain ${logoCls}`}
+        className={`w-full object-contain mix-blend-multiply ${logoCls}`}
       />
     </figure>
   );
@@ -91,7 +100,7 @@ function LogoCard({ partner, logoCls }) {
 
 function SkeletonGrid({ count = 5 }) {
   return (
-    <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}

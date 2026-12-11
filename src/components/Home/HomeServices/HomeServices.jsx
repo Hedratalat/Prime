@@ -4,16 +4,16 @@ import Reveal from "../../Reveal/Reveal";
 import Photo from "../Photo";
 
 const CARDS = [
-  { id: "setup", to: "/services", image: "/public/02_Restaurant_Setup.png" },
+  { id: "setup", to: "/services", image: "/02_Restaurant_Setup.png" },
   {
     id: "development",
     to: "/services",
-    image: "/public/03_Restaurant_Development.png",
+    image: "/03_Restaurant_Development.png",
   },
   {
     id: "hospitality",
     to: "/services",
-    image: "/public/04_Hospitality_Services.png",
+    image: "/04_Hospitality_Services.png",
   },
 ];
 
