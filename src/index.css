@@ -12,3 +12,6 @@
     @apply font-latin;
   }
 }
+#root {
+  overflow-x: clip;
+}
