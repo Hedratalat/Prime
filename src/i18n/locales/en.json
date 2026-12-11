@@ -1,4 +1,52 @@
 {
+  "home": {
+    "hero": {
+      "title": "From Concept to Operational Success",
+      "text": "Your strategic partner in establishing, developing, and operating restaurant and hospitality businesses.",
+      "button": "Explore Our Services"
+    },
+    "services": {
+      "title": "How Can We Help You?",
+      "items": {
+        "setup": {
+          "title": "Restaurant Setup",
+          "text": "From concept to opening, we help build your business on a professional foundation."
+        },
+        "development": {
+          "title": "Restaurant Development",
+          "text": "Improve performance, increase efficiency, and support profitability."
+        },
+        "hospitality": {
+          "title": "Hospitality Services",
+          "text": "Operational solutions that enhance the guest experience and service quality."
+        }
+      }
+    },
+    "about": {
+      "eyebrow": "ABOUT PRIME",
+      "title": "More Than Consulting",
+      "text": "Specialized consulting and hands-on operational expertise in the restaurant and hospitality industry.",
+      "link": "Learn More About PRIME"
+    },
+    "partners": {
+      "title": "Our Partners"
+    },
+    "cta": {
+      "title": "Your Vision Deserves a Partner Who Makes a Difference.",
+      "text": "Discover how our expertise can support your business setup, development, and growth.",
+      "button": "Talk to PRIME Experts"
+    }
+  },
+  "footer": {
+    "home": "Home",
+    "quick": "Quick Links",
+    "call": "Phone",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "social": "Follow us on",
+    "privacy": "Privacy Policy",
+    "rights": "All rights reserved."
+  },
   "nav": {
     "about": "About Us",
     "services": "Services",
@@ -600,6 +648,28 @@
           }
         ]
       }
+    }
+  },
+  "partners": {
+    "hero": {
+      "eyebrow": "Success Partners",
+      "title": "Our success is measured by",
+      "highlight": "our partners' success",
+      "text": "We've worked with restaurants and cafés on operations and marketing. These are some of the names that trusted us.",
+      "button": "See our partners"
+    },
+    "list": {
+      "eyebrow": "Our Partners",
+      "title": "Success Partners"
+    },
+    "groups": {
+      "operation": "Our Operations Partners",
+      "marketing": "Our Marketing Partners"
+    },
+    "empty": "Partner logos will be added here soon.",
+    "cta": {
+      "title": "Want your project to be our next success story?",
+      "text": "Get in touch and we'll help you start with clear steps."
     }
   }
 }

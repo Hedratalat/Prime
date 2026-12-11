@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import Navbar from "../components/Navbar/Navbar";
+import Reveal from "../components/Reveal/Reveal";
 import imageAbout from "../../public/867632730_18097488959384039_7457451212607472903_n.jpg";
+import Footer from "../components/Footer/Footer";
 
 const img = (id, w = 1200) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
@@ -17,53 +19,6 @@ const stats = [
   { id: "partners", to: 10, prefix: "+" },
   { id: "city", isText: true },
 ];
-
-function Reveal({ children, delay = 0, direction = "up", className = "" }) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setShown(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.15 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const hidden = {
-    up: "translate-y-10",
-    // جاي من ناحية نهاية السطر: شمال في العربي ويمين في الإنجليزي
-    end: "rtl:-translate-x-10 ltr:translate-x-10",
-    scale: "scale-95",
-  }[direction];
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out ${
-        shown ? "translate-y-0 scale-100 opacity-100" : `opacity-0 ${hidden}`
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
 
 function Counter({ to, prefix = "" }) {
   const ref = useRef(null);
@@ -570,6 +525,7 @@ export default function AboutUs() {
           </Reveal>
         </div>
       </section>
+      <Footer />
     </>
   );
 }

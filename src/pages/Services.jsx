@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Navbar from "../components/Navbar/Navbar";
+import Reveal from "../components/Reveal/Reveal";
+import Footer from "../components/Footer/Footer";
 
 /* ترتيب الخدمات التسعة زي ملف العميل. الكلام في ar.json و en.json */
 const SERVICE_IDS = [
@@ -154,54 +155,6 @@ function Icon({ name, className = "h-5 w-5" }) {
 /* ------------------------------------------------------------------
    Reveal / عناصر مشتركة (نفس اللي في About و Contact)
 ------------------------------------------------------------------- */
-function Reveal({ children, delay = 0, direction = "up", className = "" }) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setShown(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.12 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const hidden = {
-    up: "translate-y-10",
-    end: "rtl:-translate-x-10 ltr:translate-x-10",
-    scale: "scale-95",
-  }[direction];
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out ${
-        shown
-          ? "translate-y-0 scale-100 opacity-100 rtl:translate-x-0 ltr:translate-x-0"
-          : `opacity-0 ${hidden}`
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
 function SectionTitle({ children }) {
   return (
     <div className="mb-6">
@@ -405,6 +358,7 @@ export default function Services() {
           </Reveal>
         </div>
       </section>
+      <Footer />
     </>
   );
 }

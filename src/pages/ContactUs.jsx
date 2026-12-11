@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Navbar from "../components/Navbar/Navbar";
+import Reveal from "../components/Reveal/Reveal";
+import Footer from "../components/Footer/Footer";
 
 const CONTACT = {
   phone: "+966 53 536 0150",
@@ -11,55 +13,6 @@ const CONTACT = {
 };
 
 const FORM_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
-
-function Reveal({ children, delay = 0, direction = "up", className = "" }) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setShown(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.1 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const hidden = {
-    up: "translate-y-10",
-    // start و end بيتعكسوا مع اتجاه اللغة
-    start: "rtl:translate-x-10 ltr:-translate-x-10",
-    end: "rtl:-translate-x-10 ltr:translate-x-10",
-  }[direction];
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out ${
-        shown
-          ? "translate-y-0 opacity-100 rtl:translate-x-0 ltr:translate-x-0"
-          : `opacity-0 ${hidden}`
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
 
 /* أيقونات بسيطة */
 const Icon = {
@@ -445,6 +398,7 @@ export default function ContactUs() {
           </Reveal>
         </div>
       </section>
+      <Footer />
     </>
   );
 }

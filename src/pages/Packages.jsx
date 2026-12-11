@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Navbar from "../components/Navbar/Navbar";
+import Reveal from "../components/Reveal/Reveal";
+import Footer from "../components/Footer/Footer";
 
 /* ترتيب المسارات ومدتها بالأيام. كل الكلام في ar.json و en.json */
 const PACKAGES = [
@@ -100,57 +102,6 @@ const PATH_THEME = {
 };
 const isLight = (key) => key === "kitchen";
 
-/* ------------------------------------------------------------------
-   Reveal / Counter / عناصر مشتركة (نفس اللي في About و Contact)
-------------------------------------------------------------------- */
-function Reveal({ children, delay = 0, direction = "up", className = "" }) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setShown(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.12 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const hidden = {
-    up: "translate-y-10",
-    end: "rtl:-translate-x-10 ltr:translate-x-10",
-    scale: "scale-95",
-  }[direction];
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out ${
-        shown
-          ? "translate-y-0 scale-100 opacity-100 rtl:translate-x-0 ltr:translate-x-0"
-          : `opacity-0 ${hidden}`
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
 function Counter({ to, prefix = "" }) {
   const ref = useRef(null);
   const [val, setVal] = useState(0);
@@ -239,9 +190,6 @@ function Btn({ to, href, variant = "primary", children }) {
   );
 }
 
-/* ------------------------------------------------------------------
-   الصفحة: المسارات الجاهزة
-------------------------------------------------------------------- */
 export default function Packages() {
   const { t } = useTranslation();
   const packages = PACKAGES.map((p) => ({
@@ -807,6 +755,7 @@ export default function Packages() {
           </Reveal>
         </div>
       </section>
+      <Footer />
     </>
   );
 }
