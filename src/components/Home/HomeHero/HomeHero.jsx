@@ -9,7 +9,7 @@ const HERO_FALLBACK =
 
 const videoCls = "absolute inset-0 -z-20 h-full w-full object-cover";
 const imageCls =
-  "absolute inset-0 -z-20 h-full w-full object-cover object-center lg:start-auto lg:w-[70%] lg:object-contain lg:object-[right_center] lg:rtl:object-[left_center]";
+  "absolute inset-0 -z-20 !h-full w-full object-cover object-center lg:start-auto lg:w-[70%] lg:object-contain lg:object-[right_center] lg:rtl:object-[left_center]";
 
 export default function HomeHero() {
   const { t } = useTranslation();
