@@ -18,7 +18,7 @@ const SERVICE_IDS = [
   "maintenance",
 ];
 
-const HERO_IMAGE = "/public/services-images/services/services-hero.jfif";
+const HERO_IMAGE = "/services-images/services/services-hero.jfif";
 const HERO_FALLBACK =
   "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80";
 
