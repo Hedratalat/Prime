@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import Navbar from "../components/Navbar/Navbar";
 import Reveal from "../components/Reveal/Reveal";
 import Footer from "../components/Footer/Footer";
+import { addDoc, collection } from "firebase/firestore";
+import { db } from "../../firebase";
 
 const CONTACT = {
   phone: "+966 53 536 0150",
@@ -12,7 +14,72 @@ const CONTACT = {
     "https://www.instagram.com/prime_consultant5?knvt=MTR2eDUwN2VqbzNraA%3D%3D",
 };
 
-const FORM_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+/* الرسائل بتتحفظ في كوليكشن Messages في Firebase */
+const COLLECTION = "Messages";
+
+/* ترتيب الخدمات والمسارات زي صفحة الخدمات وصفحة المسارات (الأسماء من ملفات الترجمة) */
+const SERVICE_IDS = [
+  "assess",
+  "idea",
+  "menu",
+  "kitchen",
+  "ops",
+  "team",
+  "marketing",
+  "launch",
+  "maintenance",
+];
+const PACKAGE_IDS = ["build", "setup", "recovery", "complete", "pro"];
+
+/* ------------------------------------------------------------------
+   Validation (بدون مكتبات). بترجّع مفاتيح الأخطاء، والنص بيتترجم وقت العرض
+------------------------------------------------------------------- */
+const NAME_RE = /^[a-zA-Z\s\u0600-\u06FF]+$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/* سعودي: 05xxxxxxxx أو 5xxxxxxxx أو 9665xxxxxxxx أو +9665xxxxxxxx أو 009665xxxxxxxx */
+const SAUDI_RE = /^(?:(?:\+|00)?966|0)?5\d{8}$/;
+/* دولي (غير السعودي): لازم يبدأ بـ + أو 00، وبعده رقم من 1 لـ 9، وإجمالي الأرقام من 8 لـ 15 */
+const INTL_RE = /^(?:\+|00)(?!966)[1-9]\d{7,14}$/;
+const GMAIL_RE = /^[a-zA-Z][a-zA-Z0-9._%+-]*@gmail\.(com|net|org)(\.eg)?$/;
+// false = يقبل أي إيميل بصيغة صحيحة. true = يقبل Gmail بس
+const GMAIL_ONLY = false;
+
+/* لو الحقل فاضي بنقول "مطلوب" بس. ولو فيه كلام غلط بنقول إيه المشكلة بالظبط */
+function validate(f) {
+  const e = {};
+
+  const name = f.name.trim();
+  if (!name) e.name = "contact.errors.nameRequired";
+  else if (name.length < 3) e.name = "contact.errors.nameShort";
+  else if (name.length > 50) e.name = "contact.errors.nameLong";
+  else if (!NAME_RE.test(name)) e.name = "contact.errors.nameChars";
+
+  // الجوال: سعودي بأي صيغة، أو دولي يبدأ بـ + أو 00 ورمز الدولة
+  const phone = f.phone.replace(/[\s\-()]/g, "");
+  if (!phone) e.phone = "contact.errors.phoneRequired";
+  else if (!SAUDI_RE.test(phone) && !INTL_RE.test(phone))
+    e.phone = "contact.errors.phoneInvalid";
+
+  // الإيميل مطلوب وبصيغة صحيحة
+  const email = f.email.trim().toLowerCase();
+  if (!email) e.email = "contact.errors.emailRequired";
+  else if (!EMAIL_RE.test(email)) e.email = "contact.errors.emailInvalid";
+  else if (GMAIL_ONLY && !GMAIL_RE.test(email))
+    e.email = "contact.errors.emailGmail";
+
+  // اسم المشروع اختياري
+  if (f.project.trim().length > 80) e.project = "contact.errors.projectLong";
+
+  // الخدمة المطلوبة إجبارية
+  if (!f.service) e.service = "contact.errors.serviceRequired";
+
+  const msg = f.message.trim();
+  if (!msg) e.message = "contact.errors.messageRequired";
+  else if (msg.length < 10) e.message = "contact.errors.messageShort";
+  else if (msg.length > 500) e.message = "contact.errors.messageLong";
+
+  return e;
+}
 
 /* أيقونات بسيطة */
 const Icon = {
@@ -67,7 +134,7 @@ function InfoRow({ icon, label, children, href }) {
 const fieldCls =
   "w-full border-0 border-b-2 border-prime-sand bg-white/60 px-4 py-3 text-base text-prime-dark outline-none transition-colors placeholder:text-prime-dark/40 focus:border-prime-terracotta focus:bg-white";
 
-function Field({ label, htmlFor, children }) {
+function Field({ label, htmlFor, error, children }) {
   return (
     <div>
       <label
@@ -77,6 +144,15 @@ function Field({ label, htmlFor, children }) {
         {label}
       </label>
       {children}
+      {error && (
+        <p
+          id={`${htmlFor}-error`}
+          role="alert"
+          className="mt-1.5 text-sm font-semibold text-prime-orange"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -94,37 +170,74 @@ export default function ContactUs() {
   const { t, i18n } = useTranslation();
   // خانات الموبايل والإيميل بتتكتب LTR، بس محاذاتها مع اتجاه الصفحة
   const alignCls = i18n.dir() === "rtl" ? "text-right" : "text-left";
-  // نفس الخدمات اللي في صفحة من نحن + "غير ذلك"
-  const serviceList = (options) => [
-    ...t("about.steps.items", { ...options, returnObjects: true }),
-    t("contact.form.other", options),
-  ];
-  const services = serviceList();
-  const servicesAr = serviceList({ lng: "ar" }); // القيمة اللي بتتبعت دايمًا بالعربي
+
+  // الخدمات + المسارات + "غير ذلك". القيمة المحفوظة دايمًا بالعربي
+  const names = (options) => ({
+    services: SERVICE_IDS.map((id) => t(`services.items.${id}.title`, options)),
+    packages: PACKAGE_IDS.map((id) => t(`packages.items.${id}.name`, options)),
+    other: t("contact.form.other", options),
+  });
+  const view = names();
+  const viewAr = names({ lng: "ar" });
+
   const [form, setForm] = useState(EMPTY);
+  const [errors, setErrors] = useState({}); // { field: مفتاح ترجمة }
   const [honey, setHoney] = useState(""); // فخ للبوتات
   const [status, setStatus] = useState("idle"); // idle | sending | success | error
 
-  const onChange = (e) =>
-    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+  const onChange = (e) => {
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+    // نشيل خطأ الحقل أول ما المستخدم يبدأ يعدّل
+    if (errors[name]) setErrors((er) => ({ ...er, [name]: undefined }));
+    if (status !== "sending") setStatus("idle");
+  };
+
+  const inputCls = (key, extra = "") =>
+    `${fieldCls} ${extra} ${errors[key] ? "!border-prime-orange" : ""}`;
+  const aria = (key) => ({
+    "aria-invalid": errors[key] ? true : undefined,
+    "aria-describedby": errors[key] ? `${key}-error` : undefined,
+  });
+  const err = (key) => (errors[key] ? t(errors[key]) : null);
 
   const onSubmit = async (e) => {
     e.preventDefault();
     if (honey) return; // بوت
+
+    const found = validate(form);
+    if (Object.keys(found).length) {
+      setErrors(found);
+      setStatus("idle");
+      const first = [
+        "name",
+        "phone",
+        "email",
+        "project",
+        "service",
+        "message",
+      ].find((k) => found[k]);
+      document.getElementById(first)?.focus();
+      return;
+    }
+    setErrors({});
     setStatus("sending");
+
     try {
-      const res = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(form),
+      await addDoc(collection(db, COLLECTION), {
+        fullName: form.name.trim(),
+        phone: form.phone.replace(/[\s\-()]/g, ""),
+        email: form.email.trim().toLowerCase(),
+        project: form.project.trim(),
+        service: form.service,
+        message: form.message.trim(),
+        lang: i18n.language,
+        createdAt: new Date().toISOString(),
       });
-      if (!res.ok) throw new Error("request failed");
       setForm(EMPTY);
       setStatus("success");
-    } catch {
+    } catch (error) {
+      console.error("Failed to send message:", error);
       setStatus("error");
     }
   };
@@ -260,6 +373,7 @@ export default function ContactUs() {
           <Reveal direction="end" delay={150}>
             <form
               onSubmit={onSubmit}
+              noValidate
               className="rounded-3xl bg-white/50 p-6 shadow-xl backdrop-blur-sm md:p-10"
             >
               {/* حقل مخفي للبوتات */}
@@ -275,37 +389,49 @@ export default function ContactUs() {
               />
 
               <div className="grid gap-5 md:grid-cols-2">
-                <Field label={t("contact.form.name")} htmlFor="name">
+                <Field
+                  label={t("contact.form.name")}
+                  htmlFor="name"
+                  error={err("name")}
+                >
                   <input
                     id="name"
                     name="name"
                     type="text"
-                    required
                     autoComplete="name"
                     value={form.name}
                     onChange={onChange}
                     placeholder={t("contact.form.namePlaceholder")}
-                    className={fieldCls}
+                    className={inputCls("name")}
+                    {...aria("name")}
                   />
                 </Field>
 
-                <Field label={t("contact.form.phone")} htmlFor="phone">
+                <Field
+                  label={t("contact.form.phone")}
+                  htmlFor="phone"
+                  error={err("phone")}
+                >
                   <input
                     id="phone"
                     name="phone"
                     type="tel"
                     inputMode="tel"
-                    required
                     autoComplete="tel"
                     dir="ltr"
                     value={form.phone}
                     onChange={onChange}
                     placeholder="05xxxxxxxx"
-                    className={`${fieldCls} ${alignCls}`}
+                    className={inputCls("phone", alignCls)}
+                    {...aria("phone")}
                   />
                 </Field>
 
-                <Field label={t("contact.form.email")} htmlFor="email">
+                <Field
+                  label={t("contact.form.email")}
+                  htmlFor="email"
+                  error={err("email")}
+                >
                   <input
                     id="email"
                     name="email"
@@ -316,11 +442,16 @@ export default function ContactUs() {
                     value={form.email}
                     onChange={onChange}
                     placeholder="name@email.com"
-                    className={`${fieldCls} ${alignCls}`}
+                    className={inputCls("email", alignCls)}
+                    {...aria("email")}
                   />
                 </Field>
 
-                <Field label={t("contact.form.project")} htmlFor="project">
+                <Field
+                  label={t("contact.form.project")}
+                  htmlFor="project"
+                  error={err("project")}
+                >
                   <input
                     id="project"
                     name="project"
@@ -329,41 +460,67 @@ export default function ContactUs() {
                     value={form.project}
                     onChange={onChange}
                     placeholder={t("contact.form.projectPlaceholder")}
-                    className={fieldCls}
+                    className={inputCls("project")}
+                    {...aria("project")}
                   />
                 </Field>
               </div>
 
               <div className="mt-5">
-                <Field label={t("contact.form.service")} htmlFor="service">
+                <Field
+                  label={t("contact.form.service")}
+                  htmlFor="service"
+                  error={err("service")}
+                >
                   <select
                     id="service"
                     name="service"
                     value={form.service}
                     onChange={onChange}
-                    className={fieldCls}
+                    className={inputCls("service")}
+                    {...aria("service")}
                   >
                     <option value="">{t("contact.form.choose")}</option>
-                    {services.map((s, i) => (
-                      <option key={servicesAr[i]} value={servicesAr[i]}>
-                        {s}
-                      </option>
-                    ))}
+                    <optgroup label={t("contact.form.groupServices")}>
+                      {view.services.map((s, i) => (
+                        <option
+                          key={viewAr.services[i]}
+                          value={viewAr.services[i]}
+                        >
+                          {s}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label={t("contact.form.groupPackages")}>
+                      {view.packages.map((s, i) => (
+                        <option
+                          key={viewAr.packages[i]}
+                          value={viewAr.packages[i]}
+                        >
+                          {s}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <option value={viewAr.other}>{view.other}</option>
                   </select>
                 </Field>
               </div>
 
               <div className="mt-5">
-                <Field label={t("contact.form.message")} htmlFor="message">
+                <Field
+                  label={t("contact.form.message")}
+                  htmlFor="message"
+                  error={err("message")}
+                >
                   <textarea
                     id="message"
                     name="message"
                     rows={5}
-                    required
                     value={form.message}
                     onChange={onChange}
                     placeholder={t("contact.form.messagePlaceholder")}
-                    className={`${fieldCls} resize-none`}
+                    className={inputCls("message", "resize-none")}
+                    {...aria("message")}
                   />
                 </Field>
               </div>

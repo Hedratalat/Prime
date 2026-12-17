@@ -143,7 +143,7 @@ export default function AboutUs() {
           @media (prefers-reduced-motion: reduce) { .prime-marquee-track { animation: none; } }
         `}</style>
 
-        {/* ============ الهيرو ============ */}
+        {/*  الهيرو  */}
         <div className="relative isolate overflow-hidden bg-prime-dark pb-32 pt-14 lg:pb-40 lg:pt-20">
           <div
             aria-hidden="true"
@@ -238,7 +238,7 @@ export default function AboutUs() {
           </svg>
         </div>
 
-        {/* ============ شريط الأرقام ============ */}
+        {/*  شريط الأرقام  */}
         <div className="relative z-10 mx-auto -mt-16 max-w-6xl px-6 lg:-mt-20 lg:px-10">
           <Reveal>
             <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-prime-sand shadow-xl lg:grid-cols-4">
@@ -263,7 +263,7 @@ export default function AboutUs() {
           </Reveal>
         </div>
 
-        {/* ============ من نحن ============ */}
+        {/*  من نحن  */}
         <div className="mx-auto mt-24 grid max-w-7xl gap-10 px-6 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-10">
           <Reveal>
             <Eyebrow>{t("about.who.eyebrow")}</Eyebrow>
@@ -276,7 +276,7 @@ export default function AboutUs() {
           </Reveal>
         </div>
 
-        {/* ============ الرؤية والرسالة ============ */}
+        {/*  الرؤية والرسالة  */}
         <div className="mx-auto mt-24 max-w-6xl px-6 lg:px-10">
           <Reveal>
             <Eyebrow>{t("about.vm.eyebrow")}</Eyebrow>
@@ -359,7 +359,7 @@ export default function AboutUs() {
           </Reveal>
         </div>
 
-        {/* ============ الأهداف ============ */}
+        {/*  الأهداف  */}
         <div className="mx-auto mt-24 max-w-7xl px-6 lg:px-10">
           <Reveal>
             <Eyebrow>{t("about.goals.eyebrow")}</Eyebrow>
@@ -391,7 +391,7 @@ export default function AboutUs() {
           </div>
         </div>
 
-        {/* ============ رحلة العمل ============ */}
+        {/*  رحلة العمل  */}
         <div className="relative mt-24 overflow-hidden bg-gradient-to-l ltr:bg-gradient-to-r from-prime-orange to-prime-terracotta py-20 text-white lg:py-28">
           <div
             aria-hidden="true"
@@ -421,7 +421,7 @@ export default function AboutUs() {
           </div>
         </div>
 
-        {/* ============ شركاء النجاح (شريط متحرك) ============ */}
+        {/*  شركاء النجاح (شريط متحرك)  */}
         <div className="mt-24">
           <div className="mx-auto max-w-7xl px-6 lg:px-10">
             <Reveal>
@@ -448,7 +448,7 @@ export default function AboutUs() {
           </div>
         </div>
 
-        {/* ============ لماذا تختارنا؟ ============ */}
+        {/*  لماذا تختارنا؟  */}
         <div className="relative mt-24 overflow-hidden bg-prime-dark">
           <span
             aria-hidden="true"
@@ -500,27 +500,32 @@ export default function AboutUs() {
             </div>
           </div>
         </div>
-
-        {/* ============ دعوة للتواصل ============ */}
+        {/*  دعوة للتواصل  */}
         <div className="mx-auto max-w-6xl px-6 py-20 lg:px-10 lg:py-28">
           <Reveal direction="scale">
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-l ltr:bg-gradient-to-r from-prime-orange to-prime-terracotta px-8 py-12 text-center text-white shadow-xl md:px-16 md:py-16">
+            <div className="relative overflow-hidden rounded-3xl bg-prime-dark px-8 py-12 text-center text-white shadow-xl md:px-16 md:py-16">
               <div
                 aria-hidden="true"
                 className="absolute -end-16 -top-16 h-56 w-56 rounded-full border-[22px] border-white/10"
               />
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-20 -start-10 h-60 w-60 rounded-full bg-prime-terracotta/30 blur-3xl"
+              />
               <h2 className="relative text-2xl font-extrabold leading-[1.6] md:text-4xl">
                 {t("about.cta.title")}
               </h2>
-              <p className="relative mx-auto mt-4 max-w-xl text-sm leading-[2.1] text-white/90 md:text-base">
+              <p className="relative mx-auto mt-4 max-w-xl text-sm leading-[2.1] text-white/85 md:text-base">
                 {t("about.cta.text")}
               </p>
-              <Link
-                to="/contact"
-                className="relative mt-8 inline-block bg-prime-cream px-10 py-3.5 text-base font-bold text-prime-orange shadow-lg transition-all hover:bg-white"
-              >
-                {t("nav.contact")}
-              </Link>
+              <div className="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <Link
+                  to="/contact"
+                  className="inline-block bg-prime-terracotta px-8 py-3.5 text-center text-base font-bold text-white shadow-md transition-all hover:bg-prime-rust hover:shadow-lg"
+                >
+                  {t("nav.contact")}
+                </Link>
+              </div>
             </div>
           </Reveal>
         </div>

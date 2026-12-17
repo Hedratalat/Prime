@@ -1,17 +1,10 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  FaInstagram,
-  FaLinkedinIn,
-  FaTiktok,
-  FaFacebookF,
-} from "react-icons/fa";
+import { FaInstagram, FaTiktok } from "react-icons/fa";
 import { CONTACT, SOCIALS } from "../../data/contact";
 
 const SOCIAL_ICONS = {
-  facebook: FaFacebookF,
   instagram: FaInstagram,
-  linkedin: FaLinkedinIn,
   tiktok: FaTiktok,
 };
 

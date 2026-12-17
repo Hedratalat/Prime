@@ -10,10 +10,8 @@ export const CONTACT = {
 // الأنواع المتاحة: instagram | linkedin | tiktok
 export const SOCIALS = [
   {
-    type: "facebook",
-    href: "https://www.facebook.com/USERNAME/",
+    type: "instagram",
+    href: "https://www.instagram.com/prime_consultant5?lqvp=dGthbmJsMWo5YjNv&utm_source=qr",
   },
-  { type: "instagram", href: "https://www.instagram.com/USERNAME/" },
-  { type: "linkedin", href: "https://www.linkedin.com/in/USERNAME/" },
   { type: "tiktok", href: "https://www.tiktok.com/@USERNAME/" },
 ];
